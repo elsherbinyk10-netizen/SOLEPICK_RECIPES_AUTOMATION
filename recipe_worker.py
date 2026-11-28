@@ -103,7 +103,34 @@ def add_recipe_category_tags(recipe):
     ]
     for terms, cuisine, country in cuisine_map:
         if any(term in text for term in terms):
-            for tag in (cuisine, f"{cuisine} Recipes", country, "World Cuisine"):
+            for tag in (cuisine, f"{cuisine} Recipes", country, f"{country} Recipes", "World Cuisine"):
+                if tag.lower() not in normalized:
+                    tags.append(tag)
+                    normalized.add(tag.lower())
+            break
+
+    # Add city-origin tags only when the recipe text explicitly names the place
+    # or a strongly distinctive local dish. Never infer a city from an image.
+    city_map = [
+        (("new york", "nyc", "manhattan", "brooklyn"), "New York", "United States"),
+        (("chicago deep dish", "chicago-style"), "Chicago", "United States"),
+        (("texas bbq", "texas barbecue"), "Texas", "United States"),
+        (("cairo", "alexandria egypt", "egyptian koshari", "koshari", "koshary"), "Cairo", "Egypt"),
+        (("tokyo", "osaka", "kyoto"), "Japan", "Japan"),
+        (("mumbai", "delhi street food", "kolkata"), "India", "India"),
+        (("istanbul", "izmir", "gaziantep"), "Türkiye", "Türkiye"),
+        (("naples", "neapolitan"), "Naples", "Italy"),
+        (("paris", "lyonnaise"), "France", "France"),
+        (("mexico city", "oaxaca", "yucatan"), "Mexico", "Mexico"),
+        (("seoul", "busan"), "South Korea", "South Korea"),
+        (("bangkok", "chiang mai"), "Thailand", "Thailand"),
+        (("beijing", "sichuan", "shanghai"), "China", "China"),
+        (("marrakech", "casablanca", "fez"), "Morocco", "Morocco"),
+        (("beirut", "tripoli lebanon"), "Lebanon", "Lebanon"),
+    ]
+    for terms, city, country in city_map:
+        if any(term in text for term in terms):
+            for tag in (city, f"{city} Recipes", country, f"{country} Recipes", "City & Regional Cuisine"):
                 if tag.lower() not in normalized:
                     tags.append(tag)
                     normalized.add(tag.lower())
