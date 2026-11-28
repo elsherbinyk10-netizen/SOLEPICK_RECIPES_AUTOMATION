@@ -40,7 +40,7 @@ ARABIC_FOOD_ALIASES = {
     "كيك": {"cake"}, "شوكولاتة": {"chocolate"}, "فول": {"fava", "beans"},
 }
 def _tokens(value):
-    raw = re.findall(r"[^\\W_]+", html.unescape(str(value or "")).lower(), flags=re.UNICODE)
+    raw = re.findall(r"[^\W_]+", html.unescape(str(value or "")).lower(), flags=re.UNICODE)
     result = set()
     for token in raw:
         if len(token) <= 2 or token in STOP_WORDS:
