@@ -87,3 +87,10 @@ A targeted recovery can be triggered with a reviewed `[publish-recipes:recipe-sl
 
 ## Photo discovery coverage
 The recipe photo search now checks up to 14 distinct Commons queries, up to 100 search results per query, and up to 40 candidate images per recipe, requesting 2000px thumbnails for source-quality inspection. Commercial-use license, dish relevance, uniqueness, retail/document rejection, minimum image quality, video verification, and Shopify read-back gates remain mandatory.
+
+
+## International country and city recipe coverage
+- Recipe discovery continues to publish up to 3 verified recipes per Cairo day using the existing four publishing windows and recovery checks.
+- Recipe tags now cover a wider range of world cuisines and explicit regional/city origins (for example New York, Chicago, Cairo, Naples, Istanbul, Tokyo, Mumbai, Seoul, Bangkok and Beijing).
+- Geographic tags are added only when the recipe title, description or existing tags explicitly support the cuisine/place. The worker does not infer a recipe's origin from its image.
+- Existing original-recipe, ingredient/instruction, duplicate, licensed image, official video, embed playback and Shopify read-after-write checks remain mandatory.
