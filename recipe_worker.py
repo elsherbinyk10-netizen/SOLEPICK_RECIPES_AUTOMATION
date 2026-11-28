@@ -24,6 +24,7 @@ from image_quality import inspect_image_url, is_high_quality_image
 
 API_VERSION = "2026-07"
 CAIRO = ZoneInfo("Africa/Cairo")
+DAILY_RECIPE_PUBLISH_LIMIT = 3
 FOOD_NETWORK_CHANNEL_ID = "UC8Y-jrV8oR3s2Ix4viDkZtA"
 AUTHORIZED_VIDEO_CHANNELS = {
     FOOD_NETWORK_CHANNEL_ID: "Food Network",
@@ -1596,6 +1597,11 @@ def already_published_today(articles, now=None, recipe_slugs=None):
     return None
 
 
+def daily_recipe_limit_reached(published_count):
+    """Return whether the non-bypassable three-article Cairo-day cap is reached."""
+    return int(published_count) >= DAILY_RECIPE_PUBLISH_LIMIT
+
+
 def count_published_today(articles, now=None):
     """Count every published article in the dedicated Recipes blog for the Cairo day."""
     now = now or datetime.datetime.now(CAIRO)
@@ -2110,16 +2116,15 @@ def main():
         audit_and_repair_missing_recipe_videos(blog_id, articles, recipes)
         # Read after write so duplicate protection uses Shopify's saved state.
         articles = existing_articles(blog_id)
-    sync_published_recipe_categories(articles, recipes)
     published_today = already_published_today(articles, now)
     published_today_count = count_published_today(articles, now)
-    # Enforce the cap against every published article in this dedicated
-    # Recipes blog, including trend-generated handles not yet in recipes.json.
-    # Check before media repair so an over-cap day cannot pass the old
-    # catalogue-only guard and trigger another publishing attempt.
-    if not args.one_time_test and published_today_count >= max_publish:
-        print(f"Daily hard cap: {published_today_count}/{max_publish} published Recipes-blog articles already exist for Cairo {now.date()}; publication stopped.")
+    # Enforce a non-bypassable three-article cap against every published
+    # article in this dedicated Recipes blog, including trend-generated handles
+    # not yet in recipes.json. Manual one-time tests cannot exceed this ceiling.
+    if daily_recipe_limit_reached(published_today_count):
+        print(f"Daily hard cap: {published_today_count}/{DAILY_RECIPE_PUBLISH_LIMIT} published Recipes-blog articles already exist for Cairo {now.date()}; publication stopped.")
         return
+    sync_published_recipe_categories(articles, recipes)
     if published_today and not args.one_time_test:
         body = str(published_today.get("body") or "")
         video_is_saved = (
