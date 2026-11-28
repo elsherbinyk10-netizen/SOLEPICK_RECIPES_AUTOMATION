@@ -15,3 +15,5 @@
 - The recipe library includes additional reviewed trend patterns for smash-burger tacos, chili-crisp peanut noodles, marry-me chickpeas and pesto eggs.
 
 - 2026-11-04: Final image-gate fix preserves verified thumbnail provenance through the second validation at the Shopify create/update boundary. Trusted official video publishers now include Food Network, Tasty, Jamie Oliver and Allrecipes; exact channel ID, matching oEmbed author/title and live embeddability remain mandatory.
+
+- Daily publishing is capped at three total published articles in the dedicated Recipes blog per Africa/Cairo calendar day, counted from Shopify's live article timestamps across all handles, including trend-generated handles not yet present in recipes.json. The cap is checked before repair or candidate discovery and is rechecked against the live Shopify read before publication.
