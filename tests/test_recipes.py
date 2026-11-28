@@ -240,6 +240,11 @@ class RecipeLibraryTests(unittest.TestCase):
             trend_generated,
         )
 
+    def test_three_recipe_daily_limit_cannot_be_bypassed_by_manual_test_mode(self):
+        self.assertFalse(recipe_worker.daily_recipe_limit_reached(2))
+        self.assertTrue(recipe_worker.daily_recipe_limit_reached(3))
+        self.assertTrue(recipe_worker.daily_recipe_limit_reached(41))
+
     def test_daily_count_includes_trend_generated_handles_outside_catalogue(self):
         cairo = ZoneInfo("Africa/Cairo")
         now = datetime(2026, 10, 31, 10, 0, tzinfo=cairo)
