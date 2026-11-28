@@ -240,6 +240,19 @@ class RecipeLibraryTests(unittest.TestCase):
             trend_generated,
         )
 
+    def test_daily_count_includes_trend_generated_handles_outside_catalogue(self):
+        cairo = ZoneInfo("Africa/Cairo")
+        now = datetime(2026, 10, 31, 10, 0, tzinfo=cairo)
+        articles = {
+            f"trend-{index}": {
+                "publishedAt": "2026-10-31T07:05:00Z",
+                "isPublished": True,
+                "handle": f"new-trend-recipe-{index}-not-in-recipes-json",
+            }
+            for index in range(4)
+        }
+        self.assertEqual(recipe_worker.count_published_today(articles, now), 4)
+
     def test_daily_guard_ignores_articles_from_other_cairo_days(self):
         cairo = ZoneInfo("Africa/Cairo")
         now = datetime(2026, 10, 31, 10, 0, tzinfo=cairo)
