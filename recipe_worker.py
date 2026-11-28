@@ -57,7 +57,7 @@ def esc(value):
 
 
 def add_recipe_category_tags(recipe):
-    """Attach the canonical SolePick collection tags before saving an article."""
+    """Attach canonical site categories plus explicit cuisine-origin geography tags."""
     tags = list(recipe.get("tags") or [])
     normalized = {str(tag).strip().lower() for tag in tags}
     text = " ".join([
@@ -82,9 +82,34 @@ def add_recipe_category_tags(recipe):
         if category not in normalized:
             tags.append(category)
             normalized.add(category)
+
+    # Cuisine tags are assigned only when the dish name/description explicitly signals that cuisine.
+    cuisine_map = [
+        (("egyptian", "koshari", "koshary", "ful medames", "molokhia", "hawawshi", "taameya"), "Egyptian", "Egypt"),
+        (("italian", "risotto", "lasagna", "carbonara", "bolognese", "tiramisu"), "Italian", "Italy"),
+        (("mexican", "taco", "enchilada", "quesadilla", "guacamole", "salsa verde"), "Mexican", "Mexico"),
+        (("japanese", "ramen", "sushi", "teriyaki", "miso", "onigiri"), "Japanese", "Japan"),
+        (("korean", "kimchi", "bulgogi", "bibimbap", "gochujang"), "Korean", "South Korea"),
+        (("indian", "tikka masala", "biryani", "dal", "dhal", "paneer", "vindaloo"), "Indian", "India"),
+        (("thai", "pad thai", "tom yum", "green curry"), "Thai", "Thailand"),
+        (("chinese", "kung pao", "mapo tofu", "fried rice", "dim sum"), "Chinese", "China"),
+        (("greek", "tzatziki", "spanakopita", "moussaka"), "Greek", "Greece"),
+        (("french", "ratatouille", "coq au vin", "croissant"), "French", "France"),
+        (("spanish", "paella", "patatas bravas", "tortilla espanola"), "Spanish", "Spain"),
+        (("turkish", "menemen", "kebab", "lahmacun", "pide"), "Turkish", "Türkiye"),
+        (("lebanese", "tabbouleh", "fattoush", "mujadara"), "Lebanese", "Lebanon"),
+        (("moroccan", "tagine", "couscous"), "Moroccan", "Morocco"),
+        (("american", "new york style", "southern fried", "mac and cheese", "bbq"), "American", "United States"),
+    ]
+    for terms, cuisine, country in cuisine_map:
+        if any(term in text for term in terms):
+            for tag in (cuisine, f"{cuisine} Recipes", country, "World Cuisine"):
+                if tag.lower() not in normalized:
+                    tags.append(tag)
+                    normalized.add(tag.lower())
+            break
     recipe["tags"] = tags
     return recipe
-
 
 def _video_title_score(recipe_title, video_title):
     """Score title identity while normalizing common recipe-video wording variants."""
