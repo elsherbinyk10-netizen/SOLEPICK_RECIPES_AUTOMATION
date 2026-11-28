@@ -1575,14 +1575,16 @@ def should_run_scheduled_event(event_schedule, now=None):
 
 
 def already_published_today(articles, now=None, recipe_slugs=None):
-    """Return today's published recipe, ignoring unrelated blog posts."""
+    """Return any published article from today's dedicated Recipes blog.
+
+    Catalogue membership must not determine whether an article consumes a
+    daily slot. Trend-generated recipes can be published before their handles
+    are persisted to recipes.json, so filtering by that catalogue allowed
+    later scheduled ticks to exceed the daily cap. recipe_slugs remains in the
+    signature for backwards compatibility but is intentionally ignored.
+    """
     now = now or datetime.datetime.now(CAIRO)
-    allowed_slugs = set(recipe_slugs) if recipe_slugs is not None else None
     for article in articles.values():
-        # The Shopify blog may also contain editorial or legacy articles.
-        # Only handles from recipes.json can consume the daily recipe slot.
-        if allowed_slugs is not None and article.get("handle") not in allowed_slugs:
-            continue
         published_at = article.get("publishedAt")
         if article.get("isPublished") and published_at:
             try:
@@ -2090,13 +2092,26 @@ def main():
         # Read after write so duplicate protection uses Shopify's saved state.
         articles = existing_articles(blog_id)
     sync_published_recipe_categories(articles, recipes)
-    published_today = already_published_today(articles, now, recipe_slugs={recipe['slug'] for recipe in recipes})
+    published_today = already_published_today(articles, now)
+    published_today_count = sum(
+        1 for article in articles.values()
+        if article.get("isPublished")
+        and article.get("publishedAt")
+        and datetime.datetime.fromisoformat(article["publishedAt"].replace("Z", "+00:00")).astimezone(CAIRO).date() == now.date()
+    )
+    # Enforce the cap against every published article in this dedicated
+    # Recipes blog, including trend-generated handles not yet in recipes.json.
+    # Check before media repair so an over-cap day cannot pass the old
+    # catalogue-only guard and trigger another publishing attempt.
+    if not args.one_time_test and published_today_count >= max_publish:
+        print(f"Daily hard cap: {published_today_count}/{max_publish} published Recipes-blog articles already exist for Cairo {now.date()}; publication stopped.")
+        return
     if published_today and not args.one_time_test:
         body = str(published_today.get("body") or "")
         video_is_saved = (
             "<iframe" in body.lower()
             and "youtube-nocookie.com/embed/" in body
-            and bool(re.search(r"<h2\b[^>]*>\s*Watch the Recipe Video Here\s*</h2>", body, flags=re.IGNORECASE))
+            and bool(re.search(r"<h2\\b[^>]*>\\s*Watch the Recipe Video Here\\s*</h2>", body, flags=re.IGNORECASE))
         )
         if not video_is_saved:
             print(
@@ -2105,17 +2120,7 @@ def main():
             )
             repair_existing_article_video(blog_id, published_today["handle"], recipes)
             return
-        published_today_count = sum(
-            1 for article in articles.values()
-            if article.get("isPublished")
-            and article.get("handle") in {recipe["slug"] for recipe in recipes}
-            and article.get("publishedAt")
-            and datetime.datetime.fromisoformat(article["publishedAt"].replace("Z", "+00:00")).astimezone(CAIRO).date() == now.date()
-        )
-        if published_today_count >= max_publish:
-            print(f"Daily idempotency guard: {published_today_count}/{max_publish} verified recipes already published today; no duplicates will be created.")
-            return
-        print(f"Daily multi-publish continuation: {published_today_count}/{max_publish} verified recipes already published today; continuing with remaining eligible recipes.")
+        print(f"Daily multi-publish continuation: {published_today_count}/{max_publish} published Recipes-blog articles already exist today; continuing with remaining eligible recipes.")
     if published_today and args.one_time_test:
         print(f"ONE-TIME TEST MODE: allowing one additional eligible recipe despite today's existing article '{published_today.get('handle')}'. Normal daily guard remains enabled for all other runs.")
     start = day_number % len(recipes)
