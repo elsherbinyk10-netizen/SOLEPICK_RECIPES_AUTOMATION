@@ -56,13 +56,10 @@ on:
 permissions:
   contents: write
 
-# Keep scheduled ticks serialized, but give each explicit push/manual recovery
-# run its own queue key so a stale skipped push cannot block a real publish run.
+# All actual publishers (scheduled and manual dispatch) share one lock.
+# Push-triggered CI runs use a separate key because pushes are never allowed to publish.
 concurrency:
-  # Scheduled ticks share one lock so the same Cairo day cannot race.
-  # Each reviewed recovery commit has its own lock so a stalled older runner
-  # cannot block the fresh code path from making progress.
-  group: solepick-daily-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'scheduled' || github.sha }}
+  group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'solepick-daily-publisher' || format('solepick-ci-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
@@ -121,7 +118,11 @@ jobs:
           exit 1
 
       - name: Publish daily Shopify recipe
-        if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[repair-video:') || contains(github.event.head_commit.message, '[audit-repair-videos]') || contains(github.event.head_commit.message, '[publish-daily-recipe]'))))
+        # Shopify publishing is permitted only from scheduled runs or an explicit
+        # workflow_dispatch. Commits (including recovery-marker commits) are CI-only.
+        # This prevents rapid push commits from starting parallel publishers and
+        # bypassing the Cairo-day cap through a read-before-write race.
+        if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         env:
           SHOPIFY_STORE_DOMAIN: 0mxbjk-cz.myshopify.com # Verified SolePick Recipes store; do not point this workflow at Valuted News.
           SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
