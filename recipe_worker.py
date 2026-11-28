@@ -1596,6 +1596,25 @@ def already_published_today(articles, now=None, recipe_slugs=None):
     return None
 
 
+def count_published_today(articles, now=None):
+    """Count every published article in the dedicated Recipes blog for the Cairo day."""
+    now = now or datetime.datetime.now(CAIRO)
+    count = 0
+    for article in articles.values():
+        published_at = article.get("publishedAt")
+        if not article.get("isPublished") or not published_at:
+            continue
+        try:
+            published_date = datetime.datetime.fromisoformat(
+                published_at.replace("Z", "+00:00")
+            ).astimezone(CAIRO).date()
+        except (ValueError, TypeError):
+            continue
+        if published_date == now.date():
+            count += 1
+    return count
+
+
 def get_access_token(domain):
     """Exchange the Dev Dashboard app credentials for a short-lived Admin API token."""
     client_id = os.environ.get("SHOPIFY_CLIENT_ID", "").strip()
@@ -2093,12 +2112,7 @@ def main():
         articles = existing_articles(blog_id)
     sync_published_recipe_categories(articles, recipes)
     published_today = already_published_today(articles, now)
-    published_today_count = sum(
-        1 for article in articles.values()
-        if article.get("isPublished")
-        and article.get("publishedAt")
-        and datetime.datetime.fromisoformat(article["publishedAt"].replace("Z", "+00:00")).astimezone(CAIRO).date() == now.date()
-    )
+    published_today_count = count_published_today(articles, now)
     # Enforce the cap against every published article in this dedicated
     # Recipes blog, including trend-generated handles not yet in recipes.json.
     # Check before media repair so an over-cap day cannot pass the old
@@ -2111,7 +2125,7 @@ def main():
         video_is_saved = (
             "<iframe" in body.lower()
             and "youtube-nocookie.com/embed/" in body
-            and bool(re.search(r"<h2\\b[^>]*>\\s*Watch the Recipe Video Here\\s*</h2>", body, flags=re.IGNORECASE))
+            and bool(re.search(r"<h2\b[^>]*>\s*Watch the Recipe Video Here\s*</h2>", body, flags=re.IGNORECASE))
         )
         if not video_is_saved:
             print(
@@ -2152,13 +2166,7 @@ def main():
 
     # Normal scheduled runs may publish up to three distinct, fully verified recipes.
     # Explicit targeted repairs/tests remain single-item operations.
-    published_count = sum(
-        1 for article in articles.values()
-        if article.get("isPublished")
-        and article.get("handle") in {recipe["slug"] for recipe in recipes}
-        and article.get("publishedAt")
-        and datetime.datetime.fromisoformat(article["publishedAt"].replace("Z", "+00:00")).astimezone(CAIRO).date() == now.date()
-    ) if not args.one_time_test else 0
+    published_count = published_today_count if not args.one_time_test else 0
     # A one-time targeted run processes only the requested recipe; normal runs rotate.
     candidates = target_recipes if target_recipes is not None else [
         recipes[(start + offset) % len(recipes)] for offset in range(len(recipes))
