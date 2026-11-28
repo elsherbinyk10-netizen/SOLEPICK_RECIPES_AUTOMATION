@@ -223,71 +223,32 @@ class RecipeLibraryTests(unittest.TestCase):
         self.assertEqual(recipe_worker.already_published_today({"one": same_day}, now), same_day)
         self.assertIsNone(recipe_worker.already_published_today({"one": other_day}, now))
 
-    def test_daily_guard_ignores_unrelated_same_day_blog_articles(self):
+    def test_daily_guard_counts_same_day_articles_even_when_not_in_recipe_catalogue(self):
         cairo = ZoneInfo("Africa/Cairo")
         now = datetime(2026, 10, 31, 10, 0, tzinfo=cairo)
-        unrelated = {
+        trend_generated = {
             "publishedAt": "2026-10-31T07:05:00Z",
             "isPublished": True,
-            "handle": "fast-mediterranean-inspired-recipes",
-        }
-        self.assertIsNone(
-            recipe_worker.already_published_today(
-                {"unrelated": unrelated},
-                now,
-                recipe_slugs={"one-pan-lemon-herb-chicken", "crispy-black-bean-tacos"},
-            )
-        )
-
-    def test_daily_guard_still_blocks_a_published_recipe_from_today(self):
-        cairo = ZoneInfo("Africa/Cairo")
-        now = datetime(2026, 10, 31, 10, 0, tzinfo=cairo)
-        recipe_article = {
-            "publishedAt": "2026-10-31T07:05:00Z",
-            "isPublished": True,
-            "handle": "crispy-black-bean-tacos",
+            "handle": "new-trend-recipe-not-yet-in-recipes-json",
         }
         self.assertEqual(
             recipe_worker.already_published_today(
-                {"recipe": recipe_article},
-                now,
-                recipe_slugs={"crispy-black-bean-tacos"},
-            ),
-            recipe_article,
-        )
-
-    def test_daily_guard_ignores_unrelated_same_day_blog_articles(self):
-        cairo = ZoneInfo("Africa/Cairo")
-        now = datetime(2026, 10, 31, 10, 0, tzinfo=cairo)
-        unrelated = {
-            "publishedAt": "2026-10-31T07:05:00Z",
-            "isPublished": True,
-            "handle": "fast-mediterranean-inspired-recipes",
-        }
-        self.assertIsNone(
-            recipe_worker.already_published_today(
-                {"unrelated": unrelated},
+                {"trend": trend_generated},
                 now,
                 recipe_slugs={"one-pan-lemon-herb-chicken", "crispy-black-bean-tacos"},
-            )
+            ),
+            trend_generated,
         )
 
-    def test_daily_guard_still_blocks_a_published_recipe_from_today(self):
+    def test_daily_guard_ignores_articles_from_other_cairo_days(self):
         cairo = ZoneInfo("Africa/Cairo")
         now = datetime(2026, 10, 31, 10, 0, tzinfo=cairo)
-        recipe_article = {
-            "publishedAt": "2026-10-31T07:05:00Z",
+        yesterday = {
+            "publishedAt": "2026-10-30T07:05:00Z",
             "isPublished": True,
-            "handle": "crispy-black-bean-tacos",
+            "handle": "yesterday-recipe",
         }
-        self.assertEqual(
-            recipe_worker.already_published_today(
-                {"recipe": recipe_article},
-                now,
-                recipe_slugs={"crispy-black-bean-tacos"},
-            ),
-            recipe_article,
-        )
+        self.assertIsNone(recipe_worker.already_published_today({"old": yesterday}, now))
 
     def test_generic_recipe_templates_are_blocked_before_substitution(self):
         recipe = {
