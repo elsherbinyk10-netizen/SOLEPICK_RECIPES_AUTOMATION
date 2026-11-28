@@ -17,3 +17,4 @@
 - 2026-11-04: Final image-gate fix preserves verified thumbnail provenance through the second validation at the Shopify create/update boundary. Trusted official video publishers now include Food Network, Tasty, Jamie Oliver and Allrecipes; exact channel ID, matching oEmbed author/title and live embeddability remain mandatory.
 
 - Daily publishing is capped at three total published articles in the dedicated Recipes blog per Africa/Cairo calendar day, counted from Shopify's live article timestamps across all handles, including trend-generated handles not yet present in recipes.json. The cap is checked before repair or candidate discovery using the live Shopify article set before candidate discovery; the in-run counter advances only after each Shopify publication is verified.
+- Manual one-time test mode is also subject to the same non-bypassable three-article Cairo-day ceiling; it may use only a remaining daily slot.
