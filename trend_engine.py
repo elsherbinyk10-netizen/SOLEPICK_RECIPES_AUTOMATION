@@ -27,11 +27,27 @@ TREND_QUERIES = (
 )
 
 
+ARABIC_FOOD_ALIASES = {
+    "دجاج": {"chicken"}, "فراخ": {"chicken"}, "دجاجة": {"chicken"},
+    "مكرونة": {"pasta"}, "باستا": {"pasta"}, "أرز": {"rice"}, "رز": {"rice"},
+    "بيض": {"eggs"}, "بطاطس": {"potato"}, "بطاطا": {"potato"},
+    "جبنة": {"cheese"}, "جبن": {"cheese"}, "شوفان": {"oats"},
+    "سلمون": {"salmon"}, "سمك": {"fish"}, "لحم": {"beef", "meat"},
+    "سلطة": {"salad"}, "شوربة": {"soup"}, "حمص": {"chickpeas"},
+    "عدس": {"lentils"}, "جمبري": {"shrimp"}, "روبيان": {"shrimp"},
+    "طماطم": {"tomato"}, "أفوكادو": {"avocado"}, "خبز": {"bread"},
+    "كفتة": {"kofta"}, "طحينة": {"tahini"}, "حلويات": {"dessert"},
+    "كيك": {"cake"}, "شوكولاتة": {"chocolate"}, "فول": {"fava", "beans"},
+}
 def _tokens(value):
-    return {
-        token for token in re.findall(r"[a-z0-9]+", html.unescape(str(value or "")).lower())
-        if len(token) > 2 and token not in STOP_WORDS
-    }
+    raw = re.findall(r"[^\\W_]+", html.unescape(str(value or "")).lower(), flags=re.UNICODE)
+    result = set()
+    for token in raw:
+        if len(token) <= 2 or token in STOP_WORDS:
+            continue
+        result.add(token)
+        result.update(ARABIC_FOOD_ALIASES.get(token, set()))
+    return result
 
 
 def fetch_food_trend_signals(timeout=10, now=None):
@@ -39,9 +55,20 @@ def fetch_food_trend_signals(timeout=10, now=None):
     now = now or datetime.now(timezone.utc)
     signals = []
     seen = set()
-    for query in TREND_QUERIES:
+    english_markets = (("en-US", "US"), ("en-GB", "GB"), ("en-CA", "CA"),
+                      ("en-AU", "AU"), ("en-EG", "EG"), ("en-SA", "SA"), ("en-AE", "AE"))
+    arabic_markets = (("ar-EG", "EG"), ("ar-SA", "SA"), ("ar-AE", "AE"))
+    arabic_queries = (
+        '"وصفات رائجة" OR "ترند وصفات" OR "وصفات تيك توك"',
+        '"أكلات ترند" OR "وصفات سهلة" OR "وصفات عالية البروتين"',
+        '"وصفات دجاج" OR "وصفات مكرونة" OR "أكلات صحية"',
+    )
+    market_queries = [(hl, gl, TREND_QUERIES) for hl, gl in english_markets]
+    market_queries.extend((hl, gl, arabic_queries) for hl, gl in arabic_markets)
+    for hl, gl, queries in market_queries:
+      for query in queries:
         params = urllib.parse.urlencode({
-            "q": query, "hl": "en-US", "gl": "US", "ceid": "US:en"
+            "q": query, "hl": hl, "gl": gl, "ceid": f"{gl}:{hl.split('-')[0]}"
         })
         url = "https://news.google.com/rss/search?" + params
         request = urllib.request.Request(
@@ -71,7 +98,7 @@ def fetch_food_trend_signals(timeout=10, now=None):
                 except (TypeError, ValueError, OverflowError):
                     pass
             seen.add(key)
-            signals.append(text[:1800])
+            signals.append({"text": text[:1800], "source": "google_news", "geo": gl, "language": hl})
     return signals
 
 
@@ -148,7 +175,7 @@ def fetch_google_search_trends(timeout=10, now=None):
     """Read Google's public Trending Searches RSS for current search-demand topics."""
     now = now or datetime.now(timezone.utc)
     signals = []
-    for geo in ("US", "GB", "CA", "AU", "EG"):
+    for geo in ("US", "GB", "CA", "AU", "EG", "SA", "AE", "IN", "FR", "DE", "JP", "BR", "ZA", "NG", "TR"):
         url = "https://trends.google.com/trending/rss?geo=" + geo
         try:
             root = ET.fromstring(_fetch_text(url, timeout))
@@ -192,7 +219,7 @@ def fetch_tiktok_food_trends(timeout=10):
 def collect_all_food_trend_signals():
     """Combine Google News coverage, Google trending searches and public TikTok trend names."""
     combined = []
-    combined.extend({"text": value, "source": "google_news"} for value in fetch_food_trend_signals())
+    combined.extend(fetch_food_trend_signals())
     combined.extend(fetch_google_search_trends())
     combined.extend(fetch_tiktok_food_trends())
     deduped = {}
