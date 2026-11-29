@@ -88,6 +88,27 @@ class TrendRecipeBuilderTests(unittest.TestCase):
             self.assertGreaterEqual(len(recipe["instructions"]), 4)
             self.assertIn("seo_title", recipe)
 
+    def test_november_search_demand_topics_match_complete_recipes(self):
+        signals = [
+            {"text": "dirty soda syrup recipes are rising", "source": "google_trends"},
+            {"text": "pinsa pizza recipe ideas", "source": "google_trends"},
+            {"text": "crock pot chicken recipes", "source": "google_trends"},
+            {"text": "homemade tzatziki sauce", "source": "google_trends"},
+        ]
+        recipes = generate_trend_recipe_candidates(signals, limit=3)
+        self.assertEqual(
+            [item["slug"] for item in recipes],
+            [
+                "creamy-lime-dirty-soda-with-homemade-vanilla-syrup",
+                "crispy-pinsa-style-pizza-with-tomato-and-mozzarella",
+                "slow-cooker-garlic-herb-chicken-with-potatoes",
+            ],
+        )
+        for recipe in recipes:
+            self.assertGreaterEqual(len(recipe["ingredients"]), 5)
+            self.assertGreaterEqual(len(recipe["instructions"]), 4)
+            self.assertTrue(recipe["seo_title"].endswith("| SolePick Recipes"))
+
 if __name__ == "__main__":
     unittest.main()
 
