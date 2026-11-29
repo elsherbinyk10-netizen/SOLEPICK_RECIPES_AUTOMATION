@@ -1,0 +1,6 @@
+video_id=77r0c4sS3t0
+source=https://www.youtube.com/watch?v=77r0c4sS3t0
+language=en
+method=youtube-subtitle-track
+segments=8
+caption_file=en.vtt
