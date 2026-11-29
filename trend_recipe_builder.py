@@ -168,7 +168,7 @@ PATTERNS = (
     },
 )
  
- def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
+def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
     """Return up to limit new, complete recipes only when current signals match a reviewed pattern."""
     existing = set(existing_slugs)
     found = []
