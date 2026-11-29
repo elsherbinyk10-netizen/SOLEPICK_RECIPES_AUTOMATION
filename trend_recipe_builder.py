@@ -136,10 +136,39 @@ PATTERNS = (
         "instructions": ["Heat the oven to 210°C (410°F). Toss the pepper, courgette and onion with half the olive oil and roast for 18–22 minutes until tender and lightly browned.", "Whisk the honey, garlic, lemon juice and lemon zest in a small bowl.", "Heat the remaining oil in a non-stick skillet over medium heat. Cook the halloumi for 1–2 minutes per side until golden.", "Pour the honey-garlic mixture into the skillet and turn the halloumi for 20–30 seconds until lightly glazed.", "Divide the grains and roasted vegetables between bowls. Add the halloumi and finish with parsley."],
         "prep_minutes": 12, "cook_minutes": 22, "servings": 2,
     },
+    {
+        "key": "cheesy-ramen",
+        "needles": ("cheesy ramen", "cheese ramen", "creamy cheese ramen"),
+        "title": "Creamy Cheesy Ramen with Garlic and Spring Onions",
+        "description": "A quick bowl of springy ramen in a creamy garlic-cheese broth, finished with spring onions, sesame and a soft-boiled egg.",
+        "tags": ["dinner", "ramen", "noodles", "Japanese-inspired", "quick-and-easy", "comfort-food"],
+        "ingredients": ["2 packs (about 140 g total) instant ramen noodles, seasoning sachets reserved or discarded", "2 cups (480 ml) low-sodium chicken or vegetable stock", "1/2 cup (120 ml) milk", "1 tablespoon butter", "2 garlic cloves, finely minced", "1 teaspoon soy sauce", "1/2 teaspoon paprika", "1/2 cup (50 g) grated cheddar", "2 tablespoons grated Parmesan", "2 spring onions, thinly sliced", "1 teaspoon toasted sesame seeds", "2 eggs, optional"],
+        "instructions": ["If using eggs, place them in boiling water and cook for 7 minutes for jammy yolks or 10 minutes for firm yolks. Transfer to cold water, then peel.", "Cook the ramen noodles in a separate pan according to the packet directions until just tender. Drain and set aside.", "Melt the butter in a saucepan over medium-low heat. Add the garlic and cook for 30 seconds until fragrant, without browning.", "Pour in the stock and milk. Stir in the soy sauce and paprika, then warm gently; do not let the milk mixture boil hard.", "Lower the heat and gradually stir in the cheddar and Parmesan until melted and smooth. Add a splash of hot stock if the broth is thicker than you prefer.", "Divide the noodles between bowls and ladle over the cheese broth. Finish with spring onions and sesame seeds, and add a halved egg if using. Serve immediately."],
+        "prep_minutes": 5, "cook_minutes": 12, "servings": 2,
+    },
+    {
+        "key": "air-fryer-fries",
+        "needles": ("air fryer fries", "air-fryer fries", "crispy air fryer french fries"),
+        "title": "Extra-Crispy Air Fryer French Fries",
+        "description": "Golden homemade fries with crisp edges and fluffy centres, made with a simple soak, thorough drying and a light coating of oil.",
+        "tags": ["side dish", "potatoes", "air fryer", "vegetarian", "quick-and-easy"],
+        "ingredients": ["700 g russet or floury potatoes", "1 tablespoon neutral oil", "1/2 teaspoon fine salt, plus more to taste", "1/2 teaspoon smoked paprika, optional", "1/4 teaspoon garlic powder, optional"],
+        "instructions": ["Scrub the potatoes and cut them into evenly sized fries about 1 cm thick. For more even cooking, keep the pieces similar in width.", "Soak the cut potatoes in cold water for 20–30 minutes to remove surface starch. Drain, rinse and dry very thoroughly with a clean kitchen towel.", "Preheat the air fryer to 190°C (375°F) for 3 minutes. Toss the dry potatoes with the oil, salt and optional paprika and garlic powder.", "Arrange the fries in a single layer in the basket, working in batches if needed so the air can circulate. Air-fry for 12–16 minutes, shaking the basket two or three times, until golden and crisp.", "If the fries need more colour, cook for another 2–4 minutes, checking frequently. Season to taste and serve hot."],
+        "prep_minutes": 30, "cook_minutes": 16, "servings": 4,
+    },
+    {
+        "key": "protein-pizza",
+        "needles": ("protein pizza", "high protein pizza", "protein-rich pizza"),
+        "title": "Easy High-Protein Greek Yogurt Pizza",
+        "description": "A simple two-ingredient Greek-yogurt dough base topped with tomato, mozzarella and vegetables for a satisfying homemade high-protein pizza.",
+        "tags": ["dinner", "pizza", "high protein", "Greek yogurt", "quick-and-easy"],
+        "ingredients": ["180 g self-rising flour, plus extra for dusting", "170 g plain Greek yogurt", "1/2 teaspoon dried oregano", "1/4 teaspoon garlic powder", "3 tablespoons passata or thick pizza sauce", "100 g grated part-skim mozzarella", "1/2 small red pepper, thinly sliced", "4 button mushrooms, thinly sliced", "1 tablespoon grated Parmesan", "Fresh basil leaves, to serve"],
+        "instructions": ["Heat the oven to 220°C (425°F). Line a baking tray with baking paper or preheat a pizza stone according to its instructions.", "Mix the self-rising flour and Greek yogurt in a bowl until a shaggy dough forms. Turn onto a lightly floured surface and knead gently for 1–2 minutes until smooth; add a little flour only if the dough is too sticky to handle.", "Roll or press the dough into a 25 cm round. Transfer it to the prepared tray and prick the centre lightly with a fork.", "Bake the base for 5–6 minutes until it begins to set. Remove from the oven and spread with the passata, leaving a small border.", "Scatter over the mozzarella, pepper, mushrooms, oregano, garlic powder and Parmesan. Return to the oven for 8–11 minutes, until the crust is cooked through and the cheese is bubbling.", "Rest for 2 minutes, finish with fresh basil and slice. Check the centre of the crust is fully baked before serving."],
+        "prep_minutes": 12, "cook_minutes": 17, "servings": 2,
+    },
 )
-
  
-def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
+ def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
     """Return up to limit new, complete recipes only when current signals match a reviewed pattern."""
     existing = set(existing_slugs)
     found = []
