@@ -165,7 +165,7 @@ PATTERNS = (
         "ingredients": ["180 g self-rising flour, plus extra for dusting", "170 g plain Greek yogurt", "1/2 teaspoon dried oregano", "1/4 teaspoon garlic powder", "3 tablespoons passata or thick pizza sauce", "100 g grated part-skim mozzarella", "1/2 small red pepper, thinly sliced", "4 button mushrooms, thinly sliced", "1 tablespoon grated Parmesan", "Fresh basil leaves, to serve"],
         "instructions": ["Heat the oven to 220°C (425°F). Line a baking tray with baking paper or preheat a pizza stone according to its instructions.", "Mix the self-rising flour and Greek yogurt in a bowl until a shaggy dough forms. Turn onto a lightly floured surface and knead gently for 1–2 minutes until smooth; add a little flour only if the dough is too sticky to handle.", "Roll or press the dough into a 25 cm round. Transfer it to the prepared tray and prick the centre lightly with a fork.", "Bake the base for 5–6 minutes until it begins to set. Remove from the oven and spread with the passata, leaving a small border.", "Scatter over the mozzarella, pepper, mushrooms, oregano, garlic powder and Parmesan. Return to the oven for 8–11 minutes, until the crust is cooked through and the cheese is bubbling.", "Rest for 2 minutes, finish with fresh basil and slice. Check the centre of the crust is fully baked before serving."],
         "prep_minutes": 12, "cook_minutes": 17, "servings": 2,
-    },,
+    },
     {
         "key": "dirty-soda",
         "needles": ("dirty soda", "dirty soda syrup", "dirty dr pepper"),
