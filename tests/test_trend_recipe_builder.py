@@ -68,6 +68,26 @@ class TrendRecipeBuilderTests(unittest.TestCase):
         )
         self.assertTrue(all(item["trend_evidence_count"] == 0 for item in candidates))
 
+    def test_current_high_demand_search_topics_match_complete_recipes(self):
+        signals = [
+            {"text": "cheesy ramen recipes are rising in searches", "source": "google_trends"},
+            {"text": "air fryer fries searches keep growing", "source": "google_trends"},
+            {"text": "high protein pizza recipe trend", "source": "google_trends"},
+        ]
+        recipes = generate_trend_recipe_candidates(signals, limit=3)
+        self.assertEqual(
+            [item["slug"] for item in recipes],
+            [
+                "creamy-cheesy-ramen-with-garlic-and-spring-onions",
+                "extra-crispy-air-fryer-french-fries",
+                "easy-high-protein-greek-yogurt-pizza",
+            ],
+        )
+        for recipe in recipes:
+            self.assertTrue(recipe["ingredients"])
+            self.assertGreaterEqual(len(recipe["instructions"]), 4)
+            self.assertIn("seo_title", recipe)
+
 if __name__ == "__main__":
     unittest.main()
 
