@@ -165,7 +165,47 @@ PATTERNS = (
         "ingredients": ["180 g self-rising flour, plus extra for dusting", "170 g plain Greek yogurt", "1/2 teaspoon dried oregano", "1/4 teaspoon garlic powder", "3 tablespoons passata or thick pizza sauce", "100 g grated part-skim mozzarella", "1/2 small red pepper, thinly sliced", "4 button mushrooms, thinly sliced", "1 tablespoon grated Parmesan", "Fresh basil leaves, to serve"],
         "instructions": ["Heat the oven to 220°C (425°F). Line a baking tray with baking paper or preheat a pizza stone according to its instructions.", "Mix the self-rising flour and Greek yogurt in a bowl until a shaggy dough forms. Turn onto a lightly floured surface and knead gently for 1–2 minutes until smooth; add a little flour only if the dough is too sticky to handle.", "Roll or press the dough into a 25 cm round. Transfer it to the prepared tray and prick the centre lightly with a fork.", "Bake the base for 5–6 minutes until it begins to set. Remove from the oven and spread with the passata, leaving a small border.", "Scatter over the mozzarella, pepper, mushrooms, oregano, garlic powder and Parmesan. Return to the oven for 8–11 minutes, until the crust is cooked through and the cheese is bubbling.", "Rest for 2 minutes, finish with fresh basil and slice. Check the centre of the crust is fully baked before serving."],
         "prep_minutes": 12, "cook_minutes": 17, "servings": 2,
+    },,
+    {
+        "key": "dirty-soda",
+        "needles": ("dirty soda", "dirty soda syrup", "dirty dr pepper"),
+        "title": "Creamy Lime Dirty Soda with Homemade Vanilla Syrup",
+        "description": "A fizzy lime soda finished with a quick homemade vanilla syrup and a splash of cream for a refreshing café-style drink.",
+        "tags": ["drinks", "dirty soda", "vanilla", "lime", "easy drinks"],
+        "ingredients": ["1/2 cup (100 g) granulated sugar", "1/2 cup (120 ml) water", "1 teaspoon vanilla extract", "1 lime", "2 cups (480 ml) chilled lemon-lime soda", "2 tablespoons half-and-half or single cream", "Ice"],
+        "instructions": ["Combine the sugar and water in a small saucepan. Warm over medium heat, stirring until the sugar dissolves, then simmer gently for 1 minute.", "Remove from the heat, stir in the vanilla and cool completely. Refrigerate the syrup in a clean covered jar for up to 1 week.", "Fill two glasses with ice. Add 1 tablespoon of the cooled syrup and the juice of half a lime to each glass.", "Pour the chilled soda over the ice, then slowly add 1 tablespoon of cream to each glass.", "Stir gently just before drinking. Adjust the syrup or lime to taste and serve immediately."],
+        "prep_minutes": 5, "cook_minutes": 3, "servings": 2,
     },
+    {
+        "key": "pinsa-pizza",
+        "needles": ("pinsa pizza", "pinsa romana", "roman pinsa"),
+        "title": "Crispy Pinsa-Style Pizza with Tomato and Mozzarella",
+        "description": "A crisp-edged Roman-inspired pinsa-style flatbread topped with tomato, mozzarella, basil and olive oil for an easy weeknight meal.",
+        "tags": ["dinner", "pinsa", "pizza", "Italian-inspired", "vegetarian"],
+        "ingredients": ["1 ready-to-bake plain pinsa base (about 230 g)", "4 tablespoons thick passata or pizza sauce", "125 g fresh mozzarella, drained and torn", "1 tablespoon extra-virgin olive oil", "1/2 teaspoon dried oregano", "8 cherry tomatoes, halved", "8 fresh basil leaves", "Freshly ground black pepper"],
+        "instructions": ["Heat the oven to the temperature stated on the pinsa-base packaging, usually 220–240°C (425–465°F). Place a baking tray in the oven to heat.", "Spread the passata over the pinsa base, leaving a 1 cm border. Sprinkle with oregano and black pepper.", "Scatter over the mozzarella and cherry tomatoes. Drizzle lightly with olive oil.", "Transfer the base to the hot tray and bake according to its package directions, usually 6–9 minutes, until the edges are crisp and the cheese is bubbling.", "Finish with fresh basil and a little more olive oil. Rest for 1 minute, slice and serve."],
+        "prep_minutes": 5, "cook_minutes": 9, "servings": 2,
+    },
+    {
+        "key": "slow-cooker-garlic-chicken",
+        "needles": ("crock pot chicken", "slow cooker chicken", "dump and go chicken", "slow cooker garlic chicken"),
+        "title": "Slow Cooker Garlic Herb Chicken with Potatoes",
+        "description": "A comforting one-pot slow cooker dinner with tender chicken, baby potatoes, carrots, garlic and herbs in a savoury broth.",
+        "tags": ["dinner", "slow cooker", "crock pot", "chicken", "one pot"],
+        "ingredients": ["700 g boneless skinless chicken thighs", "500 g baby potatoes, halved", "3 carrots, cut into thick slices", "1 small onion, sliced", "4 garlic cloves, minced", "250 ml low-sodium chicken stock", "1 tablespoon olive oil", "1 teaspoon dried thyme", "1 teaspoon dried rosemary", "1/2 teaspoon fine salt", "1/4 teaspoon black pepper", "1 tablespoon lemon juice", "2 tablespoons chopped parsley"],
+        "instructions": ["Place the potatoes, carrots and onion in the bottom of a 5–6 litre slow cooker.", "Arrange the chicken thighs on top. Sprinkle with garlic, thyme, rosemary, salt and black pepper.", "Whisk the stock with the olive oil and pour it around the chicken and vegetables.", "Cover and cook on LOW for 4–5 hours or HIGH for 2–3 hours, until the vegetables are tender and the thickest chicken pieces reach 74°C (165°F).", "Stir in the lemon juice. Taste the cooking liquid and adjust the seasoning.", "Serve the chicken with the potatoes and carrots, spooning over some of the broth and finishing with parsley."],
+        "prep_minutes": 15, "cook_minutes": 270, "servings": 4,
+    },
+    {
+        "key": "tzatziki-sauce",
+        "needles": ("tzatziki sauce", "homemade tzatziki", "greek yogurt cucumber sauce"),
+        "title": "Easy Homemade Greek Tzatziki Sauce",
+        "description": "A cool Greek yogurt and cucumber sauce with garlic, lemon, dill and olive oil, perfect with grilled chicken, pita or roasted vegetables.",
+        "tags": ["sauce", "tzatziki", "Greek", "yogurt", "Mediterranean"],
+        "ingredients": ["250 g thick Greek yogurt", "1/2 English cucumber (about 150 g)", "1 small garlic clove, finely grated", "1 tablespoon extra-virgin olive oil", "1 tablespoon lemon juice", "1 tablespoon chopped fresh dill", "1 tablespoon chopped fresh mint, optional", "1/4 teaspoon fine salt", "Black pepper, to taste"],
+        "instructions": ["Coarsely grate the cucumber. Place it in a clean towel and squeeze firmly to remove as much liquid as possible.", "Spoon the Greek yogurt into a bowl. Stir in the grated cucumber, garlic, olive oil and lemon juice.", "Fold in the dill and optional mint. Season with salt and black pepper.", "Cover and refrigerate for at least 20 minutes so the flavours can develop.", "Stir before serving. Keep refrigerated and use within 2 days."],
+        "prep_minutes": 10, "cook_minutes": 0, "servings": 4,
+    }
 )
  
 def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
