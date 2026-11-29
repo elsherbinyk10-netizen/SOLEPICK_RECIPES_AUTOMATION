@@ -6430,5 +6430,124 @@
     "image_verified": false,
     "video_verified": false,
     "video_url": ""
+  },
+  {
+    "title": "Creamy Cheesy Ramen with Garlic and Spring Onions",
+    "description": "A quick bowl of springy ramen in a creamy garlic-cheese broth, finished with spring onions, sesame and a soft-boiled egg.",
+    "tags": [
+      "dinner",
+      "ramen",
+      "noodles",
+      "Japanese-inspired",
+      "quick-and-easy",
+      "comfort-food"
+    ],
+    "ingredients": [
+      "2 packs (about 140 g total) instant ramen noodles, seasoning sachets reserved or discarded",
+      "2 cups (480 ml) low-sodium chicken or vegetable stock",
+      "1/2 cup (120 ml) milk",
+      "1 tablespoon butter",
+      "2 garlic cloves, finely minced",
+      "1 teaspoon soy sauce",
+      "1/2 teaspoon paprika",
+      "1/2 cup (50 g) grated cheddar",
+      "2 tablespoons grated Parmesan",
+      "2 spring onions, thinly sliced",
+      "1 teaspoon toasted sesame seeds",
+      "2 eggs, optional"
+    ],
+    "instructions": [
+      "If using eggs, place them in boiling water and cook for 7 minutes for jammy yolks or 10 minutes for firm yolks. Transfer to cold water, then peel.",
+      "Cook the ramen noodles in a separate pan according to the packet directions until just tender. Drain and set aside.",
+      "Melt the butter in a saucepan over medium-low heat. Add the garlic and cook for 30 seconds until fragrant, without browning.",
+      "Pour in the stock and milk. Stir in the soy sauce and paprika, then warm gently; do not let the milk mixture boil hard.",
+      "Lower the heat and gradually stir in the cheddar and Parmesan until melted and smooth. Add a splash of hot stock if the broth is thicker than you prefer.",
+      "Divide the noodles between bowls and ladle over the cheese broth. Finish with spring onions and sesame seeds, and add a halved egg if using. Serve immediately."
+    ],
+    "prep_minutes": 5,
+    "cook_minutes": 12,
+    "servings": 2,
+    "slug": "creamy-cheesy-ramen-with-garlic-and-spring-onions",
+    "trend_sources": [
+      "SolePick curated evergreen library"
+    ],
+    "trend_evidence_count": 0,
+    "seo_title": "Creamy Cheesy Ramen with Garlic and Spring Onions | SolePick Recipes",
+    "seo_description": "A quick bowl of springy ramen in a creamy garlic-cheese broth, finished with spring onions, sesame and a soft-boiled egg."
+  },
+  {
+    "title": "Creamy Lime Dirty Soda with Homemade Vanilla Syrup",
+    "description": "A fizzy lime soda finished with a quick homemade vanilla syrup and a splash of cream for a refreshing café-style drink.",
+    "tags": [
+      "drinks",
+      "dirty soda",
+      "vanilla",
+      "lime",
+      "easy drinks"
+    ],
+    "ingredients": [
+      "1/2 cup (100 g) granulated sugar",
+      "1/2 cup (120 ml) water",
+      "1 teaspoon vanilla extract",
+      "1 lime",
+      "2 cups (480 ml) chilled lemon-lime soda",
+      "2 tablespoons half-and-half or single cream",
+      "Ice"
+    ],
+    "instructions": [
+      "Combine the sugar and water in a small saucepan. Warm over medium heat, stirring until the sugar dissolves, then simmer gently for 1 minute.",
+      "Remove from the heat, stir in the vanilla and cool completely. Refrigerate the syrup in a clean covered jar for up to 1 week.",
+      "Fill two glasses with ice. Add 1 tablespoon of the cooled syrup and the juice of half a lime to each glass.",
+      "Pour the chilled soda over the ice, then slowly add 1 tablespoon of cream to each glass.",
+      "Stir gently just before drinking. Adjust the syrup or lime to taste and serve immediately."
+    ],
+    "prep_minutes": 5,
+    "cook_minutes": 3,
+    "servings": 2,
+    "slug": "creamy-lime-dirty-soda-with-homemade-vanilla-syrup",
+    "trend_sources": [
+      "SolePick curated evergreen library"
+    ],
+    "trend_evidence_count": 0,
+    "seo_title": "Creamy Lime Dirty Soda with Homemade Vanilla Syrup | SolePick Recipes",
+    "seo_description": "A fizzy lime soda finished with a quick homemade vanilla syrup and a splash of cream for a refreshing café-style drink."
+  },
+  {
+    "title": "Crispy Pinsa-Style Pizza with Tomato and Mozzarella",
+    "description": "A crisp-edged Roman-inspired pinsa-style flatbread topped with tomato, mozzarella, basil and olive oil for an easy weeknight meal.",
+    "tags": [
+      "dinner",
+      "pinsa",
+      "pizza",
+      "Italian-inspired",
+      "vegetarian"
+    ],
+    "ingredients": [
+      "1 ready-to-bake plain pinsa base (about 230 g)",
+      "4 tablespoons thick passata or pizza sauce",
+      "125 g fresh mozzarella, drained and torn",
+      "1 tablespoon extra-virgin olive oil",
+      "1/2 teaspoon dried oregano",
+      "8 cherry tomatoes, halved",
+      "8 fresh basil leaves",
+      "Freshly ground black pepper"
+    ],
+    "instructions": [
+      "Heat the oven to the temperature stated on the pinsa-base packaging, usually 220–240°C (425–465°F). Place a baking tray in the oven to heat.",
+      "Spread the passata over the pinsa base, leaving a 1 cm border. Sprinkle with oregano and black pepper.",
+      "Scatter over the mozzarella and cherry tomatoes. Drizzle lightly with olive oil.",
+      "Transfer the base to the hot tray and bake according to its package directions, usually 6–9 minutes, until the edges are crisp and the cheese is bubbling.",
+      "Finish with fresh basil and a little more olive oil. Rest for 1 minute, slice and serve."
+    ],
+    "prep_minutes": 5,
+    "cook_minutes": 9,
+    "servings": 2,
+    "slug": "crispy-pinsa-style-pizza-with-tomato-and-mozzarella",
+    "trend_sources": [
+      "SolePick curated evergreen library"
+    ],
+    "trend_evidence_count": 0,
+    "seo_title": "Crispy Pinsa-Style Pizza with Tomato and Mozzarella | SolePick Recipes",
+    "seo_description": "A crisp-edged Roman-inspired pinsa-style flatbread topped with tomato, mozzarella, basil and olive oil for an easy weeknight meal."
   }
 ]
