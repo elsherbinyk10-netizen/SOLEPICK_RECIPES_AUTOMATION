@@ -187,7 +187,7 @@ def fetch_google_search_trends(timeout=10, now=None):
             traffic = item.findtext("{https://trends.google.com/trending/rss}approx_traffic") or ""
             if title:
                 signals.append({"text": title, "source": "google_trends", "traffic": traffic, "geo": geo})
-    print(f"GOOGLE SEARCH TRENDS: {len(signals)} current trending-search terms collected across 5 markets.")
+    print(f"GOOGLE SEARCH TRENDS: {len(signals)} current trending-search terms collected across 15 markets.")
     return signals
 
 
