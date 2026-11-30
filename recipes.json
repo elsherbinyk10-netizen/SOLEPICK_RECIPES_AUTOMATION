@@ -6549,5 +6549,88 @@
     "trend_evidence_count": 0,
     "seo_title": "Crispy Pinsa-Style Pizza with Tomato and Mozzarella | SolePick Recipes",
     "seo_description": "A crisp-edged Roman-inspired pinsa-style flatbread topped with tomato, mozzarella, basil and olive oil for an easy weeknight meal."
+  },
+  {
+    "title": "Slow Cooker Garlic Herb Chicken with Potatoes",
+    "description": "A comforting one-pot slow cooker dinner with tender chicken, baby potatoes, carrots, garlic and herbs in a savoury broth.",
+    "tags": [
+      "dinner",
+      "slow cooker",
+      "crock pot",
+      "chicken",
+      "one pot"
+    ],
+    "ingredients": [
+      "700 g boneless skinless chicken thighs",
+      "500 g baby potatoes, halved",
+      "3 carrots, cut into thick slices",
+      "1 small onion, sliced",
+      "4 garlic cloves, minced",
+      "250 ml low-sodium chicken stock",
+      "1 tablespoon olive oil",
+      "1 teaspoon dried thyme",
+      "1 teaspoon dried rosemary",
+      "1/2 teaspoon fine salt",
+      "1/4 teaspoon black pepper",
+      "1 tablespoon lemon juice",
+      "2 tablespoons chopped parsley"
+    ],
+    "instructions": [
+      "Place the potatoes, carrots and onion in the bottom of a 5–6 litre slow cooker.",
+      "Arrange the chicken thighs on top. Sprinkle with garlic, thyme, rosemary, salt and black pepper.",
+      "Whisk the stock with the olive oil and pour it around the chicken and vegetables.",
+      "Cover and cook on LOW for 4–5 hours or HIGH for 2–3 hours, until the vegetables are tender and the thickest chicken pieces reach 74°C (165°F).",
+      "Stir in the lemon juice. Taste the cooking liquid and adjust the seasoning.",
+      "Serve the chicken with the potatoes and carrots, spooning over some of the broth and finishing with parsley."
+    ],
+    "prep_minutes": 15,
+    "cook_minutes": 270,
+    "servings": 4,
+    "slug": "slow-cooker-garlic-herb-chicken-with-potatoes",
+    "trend_sources": [
+      "SolePick curated evergreen library"
+    ],
+    "trend_evidence_count": 0,
+    "seo_title": "Slow Cooker Garlic Herb Chicken with Potatoes | SolePick Recipes",
+    "seo_description": "A comforting one-pot slow cooker dinner with tender chicken, baby potatoes, carrots, garlic and herbs in a savoury broth."
+  },
+  {
+    "title": "Easy Homemade Greek Tzatziki Sauce",
+    "description": "A cool Greek yogurt and cucumber sauce with garlic, lemon, dill and olive oil, perfect with grilled chicken, pita or roasted vegetables.",
+    "tags": [
+      "sauce",
+      "tzatziki",
+      "Greek",
+      "yogurt",
+      "Mediterranean"
+    ],
+    "ingredients": [
+      "250 g thick Greek yogurt",
+      "1/2 English cucumber (about 150 g)",
+      "1 small garlic clove, finely grated",
+      "1 tablespoon extra-virgin olive oil",
+      "1 tablespoon lemon juice",
+      "1 tablespoon chopped fresh dill",
+      "1 tablespoon chopped fresh mint, optional",
+      "1/4 teaspoon fine salt",
+      "Black pepper, to taste"
+    ],
+    "instructions": [
+      "Coarsely grate the cucumber. Place it in a clean towel and squeeze firmly to remove as much liquid as possible.",
+      "Spoon the Greek yogurt into a bowl. Stir in the grated cucumber, garlic, olive oil and lemon juice.",
+      "Fold in the dill and optional mint. Season with salt and black pepper.",
+      "Cover and refrigerate for at least 20 minutes so the flavours can develop.",
+      "Stir before serving. Keep refrigerated and use within 2 days."
+    ],
+    "prep_minutes": 10,
+    "cook_minutes": 0,
+    "servings": 4,
+    "slug": "easy-homemade-greek-tzatziki-sauce",
+    "trend_sources": [
+      "SolePick curated evergreen library"
+    ],
+    "trend_evidence_count": 0,
+    "seo_title": "Easy Homemade Greek Tzatziki Sauce | SolePick Recipes",
+    "seo_description": "A cool Greek yogurt and cucumber sauce with garlic, lemon, dill and olive oil, perfect with grilled chicken, pita or roasted vegetables."
   }
 ]
