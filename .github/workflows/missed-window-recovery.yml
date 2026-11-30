@@ -103,14 +103,13 @@ jobs:
           # For the final catch-up, only an active run should suppress dispatch;
           # the publisher re-reads Shopify and its Cairo-day idempotency guard
           # prevents duplicates and stops once the 3-recipe cap is reached.
+          # A green run is not proof that the daily target was met: the worker
+          # can publish only 1-2 recipes when other candidates fail media checks.
+          # Suppress only active runs. Let each 15-minute watchdog tick retry the
+          # guarded publisher until the 3/day cap is reached or the day ends.
           healthy_or_running = [
               run for run in matching
               if run.get("status") in ("queued", "in_progress")
-              or (
-                  not final_catchup
-                  and run.get("status") == "completed"
-                  and run.get("conclusion") == "success"
-              )
           ]
           if healthy_or_running:
               run = healthy_or_running[0]
