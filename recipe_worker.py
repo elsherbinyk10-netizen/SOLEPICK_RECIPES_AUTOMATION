@@ -2185,7 +2185,7 @@ def main():
         generated_candidates = generate_trend_recipe_candidates(
             trend_signals,
             existing_slugs=set(articles) | {item["slug"] for item in recipes},
-            limit=3,
+            limit=12,
         )
         persisted_candidates = persist_generated_recipe_candidates(recipes, generated_candidates)
         if persisted_candidates:
@@ -2258,11 +2258,13 @@ def main():
                 instruction_ready += 1
             except ValueError:
                 continue
-        if instruction_ready < max_publish:
+        # Maintain a 12-recipe verified-media candidate reserve so failed video searches
+        # do not exhaust the day's pool after only three trend matches.
+        if instruction_ready < 12:
             from trend_recipe_builder import generate_curated_recipe_candidates
             evergreen_reserve = generate_curated_recipe_candidates(
                 existing_slugs=set(articles) | {item["slug"] for item in recipes},
-                limit=max_publish - instruction_ready,
+                limit=12 - instruction_ready,
             )
             persisted_reserve = persist_generated_recipe_candidates(recipes, evergreen_reserve)
             if persisted_reserve:
@@ -2279,7 +2281,7 @@ def main():
         # hard stop when the rotating recipe library has been exhausted.
         evergreen = generate_curated_recipe_candidates(
             existing_slugs=set(articles) | {item["slug"] for item in recipes},
-            limit=max_publish,
+            limit=12,
         )
         persisted_evergreen = persist_generated_recipe_candidates(recipes, evergreen)
         if persisted_evergreen:
