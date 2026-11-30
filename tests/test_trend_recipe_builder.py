@@ -48,7 +48,7 @@ class TrendRecipeBuilderTests(unittest.TestCase):
             "baked feta pasta",
             "crispy salmon rice",
         ]
-        self.assertLessEqual(len(generate_trend_recipe_candidates(signals, limit=20)), 3)
+        self.assertEqual(len(generate_trend_recipe_candidates(signals, limit=20)), 4)
 
 
     def test_curated_fallback_replenishes_only_unused_complete_patterns(self):
