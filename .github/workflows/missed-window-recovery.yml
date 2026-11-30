@@ -159,3 +159,5 @@ jobs:
                   f"GitHub rejected the recovery dispatch: HTTP {error.code}: {detail}"
               )
           PY
+
+# 2026-11-30: retry the guarded publisher after expanding the reserve of reviewed trend and evergreen recipes; media verification remains mandatory.
