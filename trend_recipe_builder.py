@@ -234,7 +234,7 @@ def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
         recipe["seo_description"] = recipe["description"][:155]
         found.append(recipe)
         existing.add(recipe["slug"])
-        if len(found) >= max(1, min(3, int(limit))):
+        if len(found) >= max(1, min(12, int(limit))):
             break
     return found
 
@@ -260,6 +260,6 @@ def generate_curated_recipe_candidates(existing_slugs=(), limit=3):
         recipe["seo_description"] = recipe["description"][:155]
         found.append(recipe)
         existing.add(slug)
-        if len(found) >= max(1, min(3, int(limit))):
+        if len(found) >= max(1, min(12, int(limit))):
             break
     return found
