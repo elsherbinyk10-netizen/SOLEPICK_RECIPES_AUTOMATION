@@ -210,6 +210,11 @@ def _video_title_is_compatible(recipe, video_title):
     found_text = str(video_title or "").lower()
     wanted_tokens = set(re.findall(r"[a-z0-9]+", wanted_text))
     found_tokens = set(re.findall(r"[a-z0-9]+", found_text))
+    # Pinsa is a distinct pizza style; normalize it only as a format synonym.
+    if "pinsa" in wanted_tokens:
+        wanted_tokens.add("pizza")
+    if "pinsa" in found_tokens:
+        found_tokens.add("pizza")
 
     # Preserve exact identity for distinctive dish names while allowing concise
     # official video titles such as "Ramen Recipe" or "Dirty Soda Recipe".
