@@ -31,6 +31,8 @@ AUTHORIZED_VIDEO_CHANNELS = {
     "UCJFp8uSYCjXOMnkUyb3CQ3Q": "Tasty",
     "UCpSgg_ECBj25s9moCDfSTsA": "Jamie Oliver",
     "UC4tAgeVdaNB5vD_mBoxg50w": "Allrecipes",
+    "UC1rIOwTqDuWkFj87HZYRFOg": "NYT Cooking",
+    "UCcjhYlL1WRBjKaJsMH_h7Lg": "Epicurious",
 }
 RECIPES_PATH = Path(__file__).with_name("recipes.json")
 ACCESS_TOKEN = None
@@ -174,12 +176,23 @@ def add_recipe_category_tags(recipe):
 def _video_title_score(recipe_title, video_title):
     """Score title identity while normalizing common recipe-video wording variants."""
     stop = {"recipe", "easy", "best", "how", "to", "make", "the", "with", "for", "and", "a", "an", "of", "in", "on", "quick", "simple", "delicious"}
+    # For these named preparations, the dish identity is the decisive title anchor;
+    # toppings and descriptive adjectives commonly differ across publisher titles.
+    recipe_lower = str(recipe_title or "").lower()
+    if "ramen" in recipe_lower:
+        wanted = {"ramen"}
+    elif "pinsa" in recipe_lower:
+        wanted = {"pizza"}
+    elif "dirty soda" in recipe_lower:
+        wanted = {"soda"}
+    else:
+        wanted = {word for word in re.findall(r"[a-z0-9]+", recipe_lower) if word not in stop}
     plural_aliases = {
         "bowls": "bowl", "tacos": "taco", "noodles": "noodle",
         "parfaits": "parfait", "fajitas": "fajita", "potatoes": "potato",
         "prawns": "shrimp", "wraps": "wrap", "sandwiches": "sandwich",
     }
-    wanted = {plural_aliases.get(x, x) for x in re.findall(r"[a-z0-9]+", recipe_title.lower()) if x not in stop}
+    wanted = {plural_aliases.get(x, x) for x in wanted}
     found = {plural_aliases.get(x, x) for x in re.findall(r"[a-z0-9]+", video_title.lower()) if x not in stop}
     # "Tray bake" and "sheet pan" are equivalent names for the same cooking format.
     # Keep the strict protein, starch and dish-format checks in _video_title_is_compatible.
@@ -247,6 +260,15 @@ def _video_title_is_compatible(recipe, video_title):
         for group in found_proteins:
             if not (group & wanted_tokens):
                 return False
+    # Recipe-specific anchors preserve the defining preparation while allowing
+    # approved publishers to omit optional toppings/adjectives from their titles.
+    if "ramen" in wanted_tokens and not ({"ramen"} & found_tokens and {"cheese", "cheesy", "garlic", "creamy"} & found_tokens):
+        return False
+    if "pinsa" in wanted_tokens and not ("pizza" in found_tokens and ({"pinsa", "tomato", "mozzarella"} & found_tokens)):
+        return False
+    if "soda" in wanted_tokens and not ("soda" in found_tokens and ({"dirty", "lime", "vanilla"} & found_tokens)):
+        return False
+
     # Reject title matches that omit important format or recipe identity words.
     # This prevents a generic salmon video from being reused for pasta, curry, wraps, etc.
 
@@ -392,12 +414,16 @@ PUBLISHER_RECIPE_DOMAINS = {
     "Tasty": {"tasty.co", "www.tasty.co"},
     "Jamie Oliver": {"jamieoliver.com", "www.jamieoliver.com"},
     "Allrecipes": {"allrecipes.com", "www.allrecipes.com"},
+    "NYT Cooking": {"cooking.nytimes.com", "www.cooking.nytimes.com"},
+    "Epicurious": {"epicurious.com", "www.epicurious.com"},
 }
 PUBLISHER_RECIPE_PATH_PREFIXES = {
     "Food Network": ("/recipes/",),
     "Tasty": ("/article/", "/recipe/"),
     "Jamie Oliver": ("/recipes/",),
     "Allrecipes": ("/recipe/",),
+    "NYT Cooking": ("/recipes/",),
+    "Epicurious": ("/recipes/",),
 }
 
 
