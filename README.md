@@ -94,3 +94,9 @@ The recipe photo search now checks up to 14 distinct Commons queries, up to 100 
 - Recipe tags now cover a wider range of world cuisines and explicit regional/city origins (for example New York, Chicago, Cairo, Naples, Istanbul, Tokyo, Mumbai, Seoul, Bangkok and Beijing).
 - Geographic tags are added only when the recipe title, description or existing tags explicitly support the cuisine/place. The worker does not infer a recipe's origin from its image.
 - Existing original-recipe, ingredient/instruction, duplicate, licensed image, official video, embed playback and Shopify read-after-write checks remain mandatory.
+
+
+## Automation backup and store protection
+- The canonical store identity, Cairo publishing windows, quality gates, required secret names, and state-file inventory are saved in [`ops/automation-lock.json`](ops/automation-lock.json).
+- Recovery instructions: [`ops/AUTOMATION_RECOVERY.md`](ops/AUTOMATION_RECOVERY.md).
+- Shopify theme changes do not change this GitHub Actions automation. Do not change the store pin or credentials for a theme-only change. The production publisher must remain pinned to the SolePick Shopify store.
