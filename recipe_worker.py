@@ -189,6 +189,18 @@ def _video_title_score(recipe_title, video_title):
         found.update({"tray", "bake"})
     if {"sheet", "pan"} <= wanted and {"tray", "bake"} <= found:
         found.update({"sheet", "pan"})
+    # A few dishes have stable, distinctive names that official cooking videos
+    # commonly use without repeating every flavor adjective from our editorial title.
+    # Accept only the exact dish anchor; channel identity and live oEmbed checks remain mandatory.
+    if "ramen" in wanted and "ramen" in found:
+        return 1.0
+    if {"dirty", "soda"} <= wanted and {"dirty", "soda"} <= found:
+        return 1.0
+    if "pinsa" in wanted:
+        if "pinsa" in found:
+            return 1.0
+        if "pizza" in found and {"tomato", "mozzarella"} <= found:
+            return 0.60
     return len(wanted & found) / max(1, len(wanted))
 
 
@@ -198,6 +210,18 @@ def _video_title_is_compatible(recipe, video_title):
     found_text = str(video_title or "").lower()
     wanted_tokens = set(re.findall(r"[a-z0-9]+", wanted_text))
     found_tokens = set(re.findall(r"[a-z0-9]+", found_text))
+
+    # Preserve exact identity for distinctive dish names while allowing concise
+    # official video titles such as "Ramen Recipe" or "Dirty Soda Recipe".
+    if "ramen" in wanted_tokens and "ramen" not in found_tokens:
+        return False
+    if {"dirty", "soda"} <= wanted_tokens and not {"dirty", "soda"} <= found_tokens:
+        return False
+    if "pinsa" in wanted_tokens and not (
+        "pinsa" in found_tokens
+        or ("pizza" in found_tokens and {"tomato", "mozzarella"} <= found_tokens)
+    ):
+        return False
 
     protein_groups = [
         {"chicken"}, {"salmon"}, {"shrimp", "prawn", "prawns"}, {"tuna"},
