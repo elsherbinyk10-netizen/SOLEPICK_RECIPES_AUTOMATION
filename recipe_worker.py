@@ -264,6 +264,10 @@ def _video_title_is_compatible(recipe, video_title):
     for group in wanted_formats:
         if group & found_tokens:
             continue
+        # Pinsa is a distinct flatbread format; an official video titled
+        # "Pinsa Recipe" is an exact match even when it omits the word "pizza".
+        if "pizza" in group and "pinsa" in wanted_tokens and "pinsa" in found_tokens:
+            continue
         # Common video-title wording varies even when the dish format is equivalent.
         # These aliases do not waive the protein/starch checks below.
         if "stuffed" in group and ({"filled", "loaded"} & found_tokens):
