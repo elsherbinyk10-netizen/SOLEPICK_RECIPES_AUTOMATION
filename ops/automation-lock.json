@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "site": "SolePick Recipes",
+  "public_domain": "solepick.site",
+  "shopify_store_domain": "0mxbjk-cz.myshopify.com",
+  "shopify_blog": {
+    "handle": "recipes",
+    "title": "Recipes",
+    "legacy_blog_id_secret": "SHOPIFY_BLOG_ID (backward compatibility only; worker resolves handle=recipes)"
+  },
+  "workflow": ".github/workflows/daily-recipes.yml",
+  "schedule_timezone": "Africa/Cairo",
+  "approved_cairo_windows": ["09:00", "10:00", "11:00", "12:00"],
+  "publisher_cap_per_cairo_day": 3,
+  "required_secrets": ["SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET", "SHOPIFY_STORE_DOMAIN (where used by supporting workflows)"],
+  "state_files": ["recipes.json"],
+  "quality_gates": ["unit tests", "complete recipe instructions", "verified official creator video and oEmbed", "dish-relevant licensed image", "image uniqueness", "Shopify read-after-write verification", "Cairo-day duplicate protection"],
+  "theme_independent": true,
+  "safety": "The production publisher is pinned to 0mxbjk-cz.myshopify.com. Never redirect it to VALUTED NEWS or another store. Never save credentials in this file."
+}
