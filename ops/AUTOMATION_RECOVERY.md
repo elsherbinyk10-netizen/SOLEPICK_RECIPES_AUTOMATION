@@ -3,13 +3,19 @@
 ## Purpose
 This repository is the source of truth for the SolePick Recipes publisher. Shopify theme edits, theme duplication, theme publishing, navigation edits, and work on other Shopify stores do not control this GitHub Actions automation.
 
-## Locked destination
-See `ops/automation-lock.json`. The production publisher is pinned to:
-- Store: `0mxbjk-cz.myshopify.com`
-- Public domain: `solepick.site`
-- Dedicated blog handle: `recipes`
+## Destination and migration-ready configuration
+See `ops/automation-lock.json`. The current production store is `0mxbjk-cz.myshopify.com`, with the destination selected through the repository variable `SHOPIFY_STORE_DOMAIN` (this current store remains the fallback). The public domain is `solepick.site`. The destination must contain exactly one dedicated blog with handle `recipes`.
 
-The worker resolves the blog by its stable `recipes` handle. It must not use the legacy News blog or the VALUTED NEWS store. Keep the explicit store pin in `.github/workflows/daily-recipes.yml`.
+The workflow authenticates to the configured domain and verifies the shop identity and Recipes blog before running the publisher. It must not use the legacy News blog or the VALUTED NEWS store.
+
+## Future Shopify store migration
+1. Pause the publisher.
+2. Set this repository's Actions variable `SHOPIFY_STORE_DOMAIN` to the new store's exact `name.myshopify.com` domain.
+3. Replace repository secrets `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` with the destination store's app credentials.
+4. Ensure the destination store has exactly one blog with handle `recipes`.
+5. Run `workflow_dispatch` and require the preflight to pass before resuming scheduled publishing.
+
+No workflow source edit is needed for the main publisher. Client ID and secret alone are insufficient without the destination shop domain. Supporting maintenance workflows may have their own store-specific configuration and must be migrated separately if they are used.
 
 ## Backup contents
 - Main schedule/publisher: `.github/workflows/daily-recipes.yml`
