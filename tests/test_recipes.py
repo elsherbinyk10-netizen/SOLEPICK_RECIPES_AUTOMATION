@@ -531,6 +531,24 @@ class RecipeLibraryTests(unittest.TestCase):
             0.72
         )
 
+    def test_distinctive_ramen_title_accepts_concise_official_video_title(self):
+        recipe = {"title": "Creamy Cheesy Ramen with Garlic and Spring Onions"}
+        self.assertTrue(recipe_worker._video_title_is_compatible(recipe, "Ramen Recipe"))
+        self.assertGreaterEqual(recipe_worker._video_title_score(recipe["title"], "Ramen Recipe"), 0.55)
+        self.assertFalse(recipe_worker._video_title_is_compatible(recipe, "Noodle Soup Recipe"))
+
+    def test_pinsa_title_accepts_exact_pinsa_video_but_not_generic_pizza(self):
+        recipe = {"title": "Crispy Pinsa-Style Pizza with Tomato and Mozzarella"}
+        self.assertTrue(recipe_worker._video_title_is_compatible(recipe, "Pinsa Recipe"))
+        self.assertGreaterEqual(recipe_worker._video_title_score(recipe["title"], "Pinsa Recipe"), 0.55)
+        self.assertFalse(recipe_worker._video_title_is_compatible(recipe, "Pizza Dough Recipe"))
+
+    def test_dirty_soda_requires_the_distinctive_dish_name(self):
+        recipe = {"title": "Creamy Lime Dirty Soda with Homemade Vanilla Syrup"}
+        self.assertTrue(recipe_worker._video_title_is_compatible(recipe, "Dirty Soda Recipe"))
+        self.assertGreaterEqual(recipe_worker._video_title_score(recipe["title"], "Dirty Soda Recipe"), 0.55)
+        self.assertFalse(recipe_worker._video_title_is_compatible(recipe, "Vanilla Soda Recipe"))
+
     def test_video_compatibility_requires_named_dish_format(self):
         self.assertFalse(recipe_worker._video_title_is_compatible(
             {"title": "Creamy Tomato Spinach Pasta"}, "Creamy Tomato Spinach Soup Recipe"
