@@ -124,7 +124,7 @@ jobs:
         # bypassing the Cairo-day cap through a read-before-write race.
         if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         env:
-          SHOPIFY_STORE_DOMAIN: 0mxbjk-cz.myshopify.com # Verified SolePick Recipes store; do not point this workflow at Valuted News.
+          SHOPIFY_STORE_DOMAIN: ${{ vars.SHOPIFY_STORE_DOMAIN || '0mxbjk-cz.myshopify.com' }} # Set this repository variable only for an intentional SolePick store migration.
           SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
           SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
           SHOPIFY_BLOG_ID: ${{ secrets.SHOPIFY_BLOG_ID }}
@@ -139,6 +139,20 @@ jobs:
           # For an explicitly marked one-time publish, let the worker select today's eligible recipe; do not hard-code yesterday's recipe slug.
           TARGET_RECIPE_SLUG: ''
         run: |
+          set -euo pipefail
+          [[ "$SHOPIFY_STORE_DOMAIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$ ]] || { echo "Invalid SHOPIFY_STORE_DOMAIN; expected shop-name.myshopify.com."; exit 1; }
+          test -n "$SHOPIFY_CLIENT_ID" || { echo "Missing SHOPIFY_CLIENT_ID repository secret."; exit 1; }
+          test -n "$SHOPIFY_CLIENT_SECRET" || { echo "Missing SHOPIFY_CLIENT_SECRET repository secret."; exit 1; }
+          auth_response=$(curl --fail --silent --show-error -X POST "https://$SHOPIFY_STORE_DOMAIN/admin/oauth/access_token" -H "Content-Type: application/x-www-form-urlencoded" --data-urlencode "grant_type=client_credentials" --data-urlencode "client_id=$SHOPIFY_CLIENT_ID" --data-urlencode "client_secret=$SHOPIFY_CLIENT_SECRET")
+          preflight_token=$(printf '%s' "$auth_response" | jq -er '.access_token')
+          echo "::add-mask::$preflight_token"
+          preflight_query='query SolePickPreflight { shop { myshopifyDomain } blogs(first: 100) { nodes { id title handle } } }'
+          preflight_body=$(jq -n --arg query "$preflight_query" '{query: $query}')
+          preflight_payload=$(curl --fail --silent --show-error -X POST "https://$SHOPIFY_STORE_DOMAIN/admin/api/2026-07/graphql.json" -H "X-Shopify-Access-Token: $preflight_token" -H "Content-Type: application/json" --data "$preflight_body")
+          printf '%s' "$preflight_payload" | jq -e --arg domain "$SHOPIFY_STORE_DOMAIN" '(.errors | not) and .data.shop.myshopifyDomain == $domain' >/dev/null || { echo "Shopify preflight failed: credentials do not match the configured SolePick destination store."; exit 1; }
+          printf '%s' "$preflight_payload" | jq -e '[.data.blogs.nodes[] | select(.handle == "recipes")] | length == 1' >/dev/null || { echo "Shopify preflight failed: exactly one dedicated blog with handle 'recipes' is required."; exit 1; }
+          echo "SolePick destination store and dedicated Recipes blog verified."
+
           # Allow a narrowly scoped video repair from a commit message such as
           # [repair-video:black-bean-corn-loaded-salad], without publishing a new article.
           # Targeted repair dispatches preserve the existing recipe and update only its video. Mobile embed visibility fix applied. [repair-video:black-bean-corn-loaded-salad]
