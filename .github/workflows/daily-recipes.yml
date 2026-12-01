@@ -35,23 +35,11 @@ on:
         type: boolean
         default: false
   schedule:
-    # Four approved publishing windows (09:00–12:00 Cairo) plus a 13:00 Cairo recovery pass.
-    # The recovery pass retries only if the daily target has not been met; Shopify idempotency prevents duplicates.
+    # Four approved publishing windows (09:00–12:00 Cairo) plus one 13:00 Cairo recovery pass.
     # Cairo summer (UTC+3): 06:00–10:00 UTC; winter (UTC+2): 07:00–11:00 UTC.
-    # The union below covers both offsets; the worker ignores off-season cron hours.
-    - cron: "0 6 * * *"
-    - cron: "0 7 * * *"
-    - cron: "0 8 * * *"
-    - cron: "0 9 * * *"
-    - cron: "0 10 * * *"
-    - cron: "0 11 * * *"
-    # 15-minute retry ticks hedge against an individual GitHub scheduled event being delayed or dropped.
-    - cron: "15 6 * * *"
-    - cron: "15 7 * * *"
-    - cron: "15 8 * * *"
-    - cron: "15 9 * * *"
-    - cron: "15 10 * * *"
-    - cron: "15 11 * * *"
+    # This UTC range covers both offsets; the worker ignores off-season hours.
+    # No extra 15-minute retries: one scheduled attempt per approved hourly window only.
+    - cron: "0 6-11 * * *"
 
 permissions:
   contents: write
