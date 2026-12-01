@@ -188,7 +188,7 @@ def _video_title_score(recipe_title, video_title):
     else:
         wanted = {word for word in re.findall(r"[a-z0-9]+", recipe_lower) if word not in stop}
     plural_aliases = {
-        "bowls": "bowl", "tacos": "taco", "noodles": "noodle",
+        "pinsa": "pizza", "bowls": "bowl", "tacos": "taco", "noodles": "noodle",
         "parfaits": "parfait", "fajitas": "fajita", "potatoes": "potato",
         "prawns": "shrimp", "wraps": "wrap", "sandwiches": "sandwich",
     }
@@ -262,9 +262,9 @@ def _video_title_is_compatible(recipe, video_title):
                 return False
     # Recipe-specific anchors preserve the defining preparation while allowing
     # approved publishers to omit optional toppings/adjectives from their titles.
-    if "ramen" in wanted_tokens and not ({"ramen"} & found_tokens and {"cheese", "cheesy", "garlic", "creamy"} & found_tokens):
+    if "ramen" in wanted_tokens and "ramen" not in found_tokens:
         return False
-    if "pinsa" in wanted_tokens and not ("pizza" in found_tokens and ({"pinsa", "tomato", "mozzarella"} & found_tokens)):
+    if "pinsa" in wanted_tokens and "pinsa" not in found_tokens and not ("pizza" in found_tokens and ({"tomato", "mozzarella"} & found_tokens)):
         return False
     if "soda" in wanted_tokens and not ("soda" in found_tokens and ({"dirty", "lime", "vanilla"} & found_tokens)):
         return False
