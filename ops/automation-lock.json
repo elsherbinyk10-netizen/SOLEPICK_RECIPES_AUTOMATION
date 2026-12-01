@@ -2,7 +2,7 @@
   "schema_version": 1,
   "site": "SolePick Recipes",
   "public_domain": "solepick.site",
-  "shopify_store_domain": "0mxbjk-cz.myshopify.com",
+  "shopify_store_domain": "configured by repository variable SHOPIFY_STORE_DOMAIN; default is 0mxbjk-cz.myshopify.com",
   "shopify_blog": {
     "handle": "recipes",
     "title": "Recipes",
@@ -35,8 +35,12 @@
     "Cairo-day duplicate protection"
   ],
   "theme_independent": true,
-  "safety": "The production publisher is pinned to 0mxbjk-cz.myshopify.com. Never redirect it to VALUTED NEWS or another store. Never save credentials in this file.",
+  "safety": "Main publisher uses SHOPIFY_STORE_DOMAIN repository variable with current store as fallback, verifies credentials against that exact shop and requires exactly one blog with handle recipes. Never commit credentials or point this repository at VALUTED NEWS.",
   "recovery_window_cairo": "13:00",
   "schedule_note": "Main approved publishing windows are 09:00, 10:00, 11:00 and 12:00 Africa/Cairo; a guarded 13:00 recovery pass retries only when the daily target has not been met.",
-  "supporting_workflows_must_keep_same_store_lock": true
+  "supporting_workflows_must_keep_same_store_lock": true,
+  "required_variables": [
+    "SHOPIFY_STORE_DOMAIN=0mxbjk-cz.myshopify.com (optional override for intentional migration)"
+  ],
+  "migration_rule": "For an intentional SolePick store migration: pause publishing; set repository variable SHOPIFY_STORE_DOMAIN and replace repository secrets SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET with the destination store's app credentials; keep a dedicated Recipes blog with handle=recipes; run workflow_dispatch and require store/blog preflight to pass."
 }
