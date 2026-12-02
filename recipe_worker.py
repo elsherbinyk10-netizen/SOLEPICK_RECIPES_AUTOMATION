@@ -2232,15 +2232,17 @@ def main():
     # Explicit targeted repairs/tests remain single-item operations.
     published_count = published_today_count if not args.one_time_test else 0
     # A one-time targeted run processes only the requested recipe; normal runs rotate.
-    candidates = target_recipes if target_recipes is not None else [
-        recipes[(start + offset) % len(recipes)] for offset in range(len(recipes))
-    ]
+    # Every automatic publication, including a targeted run, must be tied to a
+    # live Google Trends or TikTok Creative Center signal. Google News coverage
+    # alone is discovery/corroboration, not proof of recipe search demand.
+    from trend_engine import (
+        collect_all_food_trend_signals, rank_trending_recipes,
+        score_recipe_trends, has_direct_trend_match,
+    )
+    from trend_recipe_builder import generate_trend_recipe_candidates
+    trend_signals = collect_all_food_trend_signals()
+    generated_candidates = []
     if target_recipes is None:
-        # Combine current Google search-trend terms, food-news coverage and public
-        # TikTok Creative Center signals; rank only recipes already in the reviewed catalogue.
-        from trend_engine import collect_all_food_trend_signals, rank_trending_recipes, score_recipe_trends
-        from trend_recipe_builder import generate_trend_recipe_candidates, generate_curated_recipe_candidates
-        trend_signals = collect_all_food_trend_signals()
         generated_candidates = generate_trend_recipe_candidates(
             trend_signals,
             existing_slugs=set(articles) | {item["slug"] for item in recipes},
@@ -2249,109 +2251,37 @@ def main():
         persisted_candidates = persist_generated_recipe_candidates(recipes, generated_candidates)
         if persisted_candidates:
             recipes.extend(persisted_candidates)
-        if generated_candidates:
-            print("TREND RECIPE GENERATION: " + json.dumps([
-                {"title": item["title"], "slug": item["slug"],
-                 "sources": item["trend_sources"], "evidence_count": item["trend_evidence_count"]}
-                for item in generated_candidates
-            ]))
-            candidates = generated_candidates + candidates
-        else:
-            print("TREND RECIPE GENERATION: no supported trend matched a reviewed complete-recipe pattern; no speculative recipe was created.")
-        if trend_signals:
-            ranked_catalogue = rank_trending_recipes(candidates, trend_signals)
-            # Generated candidates are already evidence-matched and stay ahead of
-            # generic catalogue rotation; rank all matching candidates by their score.
-            candidates = sorted(
-                ranked_catalogue,
-                key=lambda item: -score_recipe_trends(item, trend_signals),
-            )
-            scored = [(score_recipe_trends(item, trend_signals), item["title"]) for item in candidates]
-            print(f"FOOD TREND DISCOVERY: signals={len(trend_signals)} | new_candidates={len(generated_candidates)} | ranked_candidates={json.dumps(scored[:10])}")
-            if not any(score > 0 for score, _ in scored):
-                print("No recipe matched fresh trend signals; catalogue rotation remains a last-resort fallback.")
-        else:
-            print("FOOD TREND DISCOVERY: no fresh signals; only existing reviewed catalogue recipes are eligible.")
-    if target_recipes is None:
-        # Trend ranking can return only the trend-matched subset. Preserve that
-        # priority, but always add the rest of the reviewed catalogue as a fallback.
-        # Filter before counting so legacy template entries cannot crowd out authored
-        # recipes or make a run appear exhausted when good recipes remain available.
-        ranked_candidates = list(candidates)
-        seen_candidate_slugs = {item.get("slug") for item in ranked_candidates}
-        ranked_candidates.extend(
-            item for item in recipes
-            if item.get("slug") not in seen_candidate_slugs
-        )
-        quality_ready_candidates = []
-        seen_ready_slugs = set()
-        rejected_template_count = 0
-        for item in ranked_candidates:
-            slug = item.get("slug")
-            if not slug or slug in seen_ready_slugs:
-                continue
-            try:
-                make_recipe_specific(item)
-            except ValueError:
-                rejected_template_count += 1
-                continue
-            quality_ready_candidates.append(item)
-            seen_ready_slugs.add(slug)
-        candidates = quality_ready_candidates
-        print(
-            "QUALITY-FIRST CANDIDATE POOL: "
-            f"{len(candidates)} instruction-ready recipe(s); "
-            f"{rejected_template_count} legacy/template recipe(s) held back."
-        )
-
-    if target_recipes is None:
-        # If the current rotation is mostly legacy/template material, add a small
-        # reserve of fully authored evergreen recipes. They still pass every normal
-        # instruction, video, image and Shopify publication check below.
-        instruction_ready = 0
-        for item in candidates:
-            if articles.get(item.get("slug"), {}).get("isPublished"):
-                continue
-            try:
-                make_recipe_specific(item)
-                instruction_ready += 1
-            except ValueError:
-                continue
-        # Maintain a 12-recipe verified-media candidate reserve so failed video searches
-        # do not exhaust the day's pool after only three trend matches.
-        if instruction_ready < 12:
-            from trend_recipe_builder import generate_curated_recipe_candidates
-            evergreen_reserve = generate_curated_recipe_candidates(
-                existing_slugs=set(articles) | {item["slug"] for item in recipes},
-                limit=12 - instruction_ready,
-            )
-            persisted_reserve = persist_generated_recipe_candidates(recipes, evergreen_reserve)
-            if persisted_reserve:
-                recipes.extend(persisted_reserve)
-                candidates.extend(persisted_reserve)
-                print("QUALITY-GATED EVERGREEN RESERVE: added " + str(len(persisted_reserve)) + " reviewed recipe candidate(s); all media checks remain mandatory.")
-
-    if target_recipes is None and not any(
-        not (articles.get(item["slug"]) and articles[item["slug"]].get("isPublished"))
-        for item in recipes
-    ) and not any(item.get("slug") not in articles for item in candidates):
-        # Trend matches get first priority. If no fresh trend maps to a new
-        # approved pattern, use fully authored evergreen patterns to avoid a
-        # hard stop when the rotating recipe library has been exhausted.
-        evergreen = generate_curated_recipe_candidates(
-            existing_slugs=set(articles) | {item["slug"] for item in recipes},
-            limit=12,
-        )
-        persisted_evergreen = persist_generated_recipe_candidates(recipes, evergreen)
-        if persisted_evergreen:
-            recipes.extend(persisted_evergreen)
-            candidates = persisted_evergreen
-            print("EVERGREEN RECIPE REPLENISHMENT: " + json.dumps([
-                {"title": item["title"], "slug": item["slug"]}
-                for item in persisted_evergreen
-            ]))
+    candidate_pool = target_recipes if target_recipes is not None else recipes
+    eligible = []
+    seen_slugs = set()
+    for item in candidate_pool:
+        slug = item.get("slug")
+        if not slug or slug in seen_slugs:
+            continue
+        if not has_direct_trend_match(item, trend_signals):
+            continue
+        score = score_recipe_trends(item, trend_signals)
+        if score <= 0:
+            continue
+        try:
+            make_recipe_specific(item)
+        except ValueError as error:
+            print(f"TREND CANDIDATE HELD — recipe quality validation failed: {item.get('title', slug)} | {error}")
+            continue
+        eligible.append(item)
+        seen_slugs.add(slug)
+    candidates = rank_trending_recipes(eligible, trend_signals)
+    candidates.sort(key=lambda item: -score_recipe_trends(item, trend_signals))
+    print("STRICT TREND-ONLY RECIPE GATE: " + json.dumps({
+        "live_signals": len(trend_signals),
+        "generated_candidates": len(generated_candidates),
+        "eligible_trending_recipes": len(candidates),
+        "titles": [item.get("title") for item in candidates[:12]],
+    }))
     if not candidates:
-        raise RuntimeError("No unused trend-matched or curated recipe candidates are available.")
+        print("NO PUBLISH: no unused recipe has a direct match to a current Google Trends or TikTok Creative Center signal. No evergreen/catalogue fallback is permitted.")
+    if not candidates:
+        raise RuntimeError("No unused recipe matched a current Google Trends or TikTok trend signal; strict trend-only policy blocked publication.")
 
     remaining_publish = max(0, max_publish - published_count)
     print(f"DAILY PUBLISH TARGET: up to {max_publish} distinct recipes; already published={published_count}; remaining={remaining_publish}. Every recipe must pass instruction, video, image and Shopify verification.")
