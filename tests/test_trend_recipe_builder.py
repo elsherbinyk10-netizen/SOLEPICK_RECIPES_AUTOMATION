@@ -18,6 +18,12 @@ class TrendRecipeBuilderTests(unittest.TestCase):
         self.assertIn("seo_title", recipe)
         self.assertIn("google_trends", recipe["trend_sources"])
 
+    def test_google_news_discovery_alone_does_not_generate_trending_recipe(self):
+        recipes = generate_trend_recipe_candidates([
+            {"text": "cottage cheese breakfast bowl", "source": "google_news"}
+        ])
+        self.assertEqual(recipes, [])
+
     def test_unmatched_trend_never_invents_a_recipe(self):
         recipes = generate_trend_recipe_candidates(
             [{"text": "A new viral purple moon dessert", "source": "google_trends"}]
@@ -27,15 +33,15 @@ class TrendRecipeBuilderTests(unittest.TestCase):
     def test_existing_recipe_is_not_generated_twice(self):
         slug = "high-protein-cottage-cheese-breakfast-bowl"
         recipes = generate_trend_recipe_candidates(
-            [{"text": "cottage cheese breakfast bowl"}], existing_slugs={slug}
+            [{"text": "cottage cheese breakfast bowl", "source": "google_trends"}], existing_slugs={slug}
         )
         self.assertEqual(recipes, [])
 
     def test_multiple_supported_trends_generate_multiple_candidates(self):
         signals = [
-            {"text": "hot honey chicken is trending"},
-            {"text": "baked feta pasta is popular"},
-            {"text": "crispy salmon rice bowls"},
+            {"text": "hot honey chicken is trending", "source": "google_trends"},
+            {"text": "baked feta pasta is popular", "source": "google_trends"},
+            {"text": "crispy salmon rice bowls", "source": "google_trends"},
         ]
         recipes = generate_trend_recipe_candidates(signals, limit=3)
         self.assertEqual(len(recipes), 3)
@@ -43,10 +49,10 @@ class TrendRecipeBuilderTests(unittest.TestCase):
 
     def test_generation_is_limited_to_three_per_run(self):
         signals = [
-            "cottage cheese breakfast bowl",
-            "hot honey chicken",
-            "baked feta pasta",
-            "crispy salmon rice",
+            {"text": "cottage cheese breakfast bowl", "source": "google_trends"},
+            {"text": "hot honey chicken", "source": "google_trends"},
+            {"text": "baked feta pasta", "source": "google_trends"},
+            {"text": "crispy salmon rice", "source": "google_trends"},
         ]
         self.assertEqual(len(generate_trend_recipe_candidates(signals, limit=20)), 4)
 
