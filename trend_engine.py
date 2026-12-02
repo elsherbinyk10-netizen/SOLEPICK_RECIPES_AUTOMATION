@@ -150,6 +150,25 @@ def score_recipe_trends(recipe, signals):
     return round(score, 2)
 
 
+
+def has_direct_trend_match(recipe, signals):
+    """Require a direct match to a live Google Trends or TikTok trend signal.
+
+    Google News discovery coverage alone is not proof that a recipe is trending.
+    At least two meaningful title tokens must match an actual search/social trend.
+    """
+    title_tokens = _tokens(recipe.get("title", ""))
+    if not title_tokens:
+        return False
+    for signal in signals or []:
+        if not isinstance(signal, dict) or signal.get("source") not in {"google_trends", "tiktok_creative_center"}:
+            continue
+        signal_tokens = _tokens(signal.get("text", ""))
+        if len(title_tokens & signal_tokens) >= 2:
+            return True
+    return False
+
+
 def rank_trending_recipes(recipes, signals):
     """Stable trend ranking; original rotation order breaks ties and is the fallback."""
     indexed = list(enumerate(recipes))
