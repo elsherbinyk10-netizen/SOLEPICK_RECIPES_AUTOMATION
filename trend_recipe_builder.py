@@ -215,6 +215,8 @@ def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
     for pattern in PATTERNS:
         matching = []
         for signal in signals or []:
+            if isinstance(signal, dict) and signal.get("source") not in {"google_trends", "tiktok_creative_center"}:
+                continue
             text = signal.get("text", "") if isinstance(signal, dict) else str(signal)
             normalized = re.sub(r"[^a-z0-9 ]+", " ", text.lower())
             if any(needle in normalized for needle in pattern["needles"]):
