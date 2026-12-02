@@ -243,7 +243,9 @@ def collect_all_food_trend_signals():
     combined.extend(fetch_tiktok_food_trends())
     deduped = {}
     for signal in combined:
-        key = " ".join(_tokens(signal.get("text", "")))
+        # Keep source identity: a Google News discovery duplicate must never
+        # overwrite or hide a genuine Google Trends/TikTok search signal.
+        key = signal.get("source", "unknown") + ":" + " ".join(_tokens(signal.get("text", "")))
         if key:
             deduped.setdefault(key, signal)
     print("MULTI-SOURCE FOOD TRENDS: " + json.dumps({
