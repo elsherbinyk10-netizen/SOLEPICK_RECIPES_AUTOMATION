@@ -30,6 +30,15 @@ class RecipeTrendTests(unittest.TestCase):
         ]))
         self.assertFalse(has_direct_trend_match(recipe, []))
 
+    def test_direct_trend_gate_rejects_google_news_only_and_accepts_search_trend(self):
+        recipe = {"title": "High Protein Cottage Cheese Breakfast Bowl"}
+        self.assertFalse(has_direct_trend_match(recipe, [
+            {"text": "High protein cottage cheese breakfast bowl", "source": "google_news"}
+        ]))
+        self.assertTrue(has_direct_trend_match(recipe, [
+            {"text": "High protein cottage cheese breakfast bowl", "source": "google_trends"}
+        ]))
+
     def test_no_signals_preserves_rotation_order(self):
         recipes = [{"title": "A"}, {"title": "B"}]
         self.assertEqual(rank_trending_recipes(recipes, []), recipes)
