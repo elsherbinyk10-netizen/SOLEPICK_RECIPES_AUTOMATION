@@ -4,6 +4,7 @@ from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_
 
 
 class RecipeTrendTests(unittest.TestCase):
+    # [validate-recipe-library] CI-only verification; no Shopify publishing.
     def test_matching_current_trend_ranks_recipe_first(self):
         recipes = [
             {"title": "Creamy Tomato Pasta", "tags": ["pasta", "dinner"]},
