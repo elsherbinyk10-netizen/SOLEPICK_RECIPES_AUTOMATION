@@ -1,6 +1,6 @@
 import unittest
 
-from trend_engine import rank_trending_recipes, score_recipe_trends
+from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_trend_match
 
 
 class RecipeTrendTests(unittest.TestCase):
@@ -16,6 +16,19 @@ class RecipeTrendTests(unittest.TestCase):
         ]
         ranked = rank_trending_recipes(recipes, signals)
         self.assertEqual(ranked[0]["title"], "High Protein Cottage Cheese Bowl")
+
+    def test_only_direct_search_or_social_trends_qualify_for_publication(self):
+        recipe = {"title": "High Protein Cottage Cheese Bowl", "tags": ["breakfast"]}
+        self.assertTrue(has_direct_trend_match(recipe, [
+            {"text": "High protein cottage cheese bowl", "source": "google_trends"}
+        ]))
+        self.assertTrue(has_direct_trend_match(recipe, [
+            {"text": "High protein cottage cheese bowl", "source": "tiktok_creative_center"}
+        ]))
+        self.assertFalse(has_direct_trend_match(recipe, [
+            {"text": "High protein cottage cheese bowl", "source": "google_news"}
+        ]))
+        self.assertFalse(has_direct_trend_match(recipe, []))
 
     def test_no_signals_preserves_rotation_order(self):
         recipes = [{"title": "A"}, {"title": "B"}]
