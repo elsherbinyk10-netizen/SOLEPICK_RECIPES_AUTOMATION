@@ -24,7 +24,9 @@ def requested_image_handles():
     raw = os.environ.get("TARGET_IMAGE_HANDLES", "").strip()
     if not raw:
         event_path = os.environ.get("GITHUB_EVENT_PATH", "").strip()
-        if event_path and Path(event_path).is_file():
+        # Scheduled events can expose the latest commit in their payload.
+        # Never replay an old [repair-image:...] marker on a schedule.
+        if os.environ.get("GITHUB_EVENT_NAME") == "push" and event_path and Path(event_path).is_file():
             try:
                 event = json.loads(Path(event_path).read_text(encoding="utf-8"))
                 message = str((event.get("head_commit") or {}).get("message") or "")
