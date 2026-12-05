@@ -79,7 +79,11 @@ def main():
 
         recipe_source = catalogue.get(handle)
         if not recipe_source:
-            raise RuntimeError("No source recipe found in recipes.json for targeted handle: " + handle)
+            print(
+                f"DEFERRED {handle} | no matching source recipe in recipes.json; "
+                "leaving the existing article unchanged and continuing the batch."
+            )
+            continue
         recipe = worker.add_recipe_category_tags(worker.make_recipe_specific(recipe_source))
 
         try:
