@@ -1647,12 +1647,12 @@ def _cron_field_values(field, minimum, maximum):
 
 
 def should_run_scheduled_event(event_schedule, now=None):
-    """Accept only approved Cairo windows from the configured UTC cron expression.
+    """Accept the configured cron only while the runner is in an approved Cairo window.
 
-    GitHub exposes the entire cron expression (for example, 0 6-11 * * *),
-    not the individual tick that fired. Expand its hour field, then confirm
-    the runner is currently within the approved Cairo window and that its
-    current UTC hour is one of the hours covered by that expression.
+    GitHub exposes the whole cron expression (for example, 0 6-11 * * *),
+    not the individual hour that fired. Expand the expression and ensure it
+    covers at least one approved Cairo slot; use the runner's Cairo-local time
+    to reject the seasonal off-window tick and any late event beyond recovery.
     """
     now = now or datetime.datetime.now(CAIRO)
     approved_hours = (9, 10, 11, 12, 13)
@@ -1666,12 +1666,11 @@ def should_run_scheduled_event(event_schedule, now=None):
     hours = _cron_field_values(hour_text, 0, 23)
     if not minutes or not hours or not minutes.issubset({0, 15}):
         return False
-    current_utc_hour = now.astimezone(datetime.timezone.utc).hour
-    # A delayed schedule event is left to the separate 13:15 recovery
-    # watchdog once the approved local window has passed.
+    offset_hours = int(now.utcoffset().total_seconds() // 3600)
+    scheduled_cairo_hours = {(hour + offset_hours) % 24 for hour in hours}
     if now.hour not in approved_hours or now.minute > 15:
         return False
-    return current_utc_hour in hours
+    return bool(set(approved_hours) & scheduled_cairo_hours)
 
 def already_published_today(articles, now=None, recipe_slugs=None):
     """Return any published article from today's dedicated Recipes blog.
