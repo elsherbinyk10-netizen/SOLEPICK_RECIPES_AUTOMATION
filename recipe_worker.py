@@ -1614,25 +1614,64 @@ def expected_schedule_cron(now=None):
     return f"0 {10 - utc_offset_hours} * * *"
 
 
+def _cron_field_values(field, minimum, maximum):
+    """Expand the simple numeric cron syntax used by the SolePick schedules."""
+    values = set()
+    for part in str(field).split(","):
+        if not part:
+            return set()
+        if "/" in part:
+            base, step_text = part.split("/", 1)
+            try:
+                step = int(step_text)
+            except ValueError:
+                return set()
+            if step < 1:
+                return set()
+        else:
+            base, step = part, 1
+        try:
+            if base == "*":
+                first, last = minimum, maximum
+            elif "-" in base:
+                first_text, last_text = base.split("-", 1)
+                first, last = int(first_text), int(last_text)
+            else:
+                first = last = int(base)
+        except ValueError:
+            return set()
+        if first < minimum or last > maximum or first > last:
+            return set()
+        values.update(range(first, last + 1, step))
+    return values
+
+
 def should_run_scheduled_event(event_schedule, now=None):
-    """Accept four approved Cairo publishing windows plus the 13:00 recovery pass."""
+    """Accept only approved Cairo windows from the configured UTC cron expression.
+
+    GitHub exposes the entire cron expression (for example, 0 6-11 * * *),
+    not the individual tick that fired. Expand its hour field, then confirm
+    the runner is currently within the approved Cairo window and that its
+    current UTC hour is one of the hours covered by that expression.
+    """
     now = now or datetime.datetime.now(CAIRO)
-    utc_offset_hours = int(now.utcoffset().total_seconds() // 3600)
     approved_hours = (9, 10, 11, 12, 13)
-    # GitHub schedule events are UTC. Accept the primary minute and a 15-minute
-    # same-window retry for every Cairo slot, including the 13:00 recovery pass.
-    # The retry is safe because Shopify's Cairo-day cap and article idempotency
-    # are checked again before any write.
     try:
         minute_text, hour_text, day, month, weekday = event_schedule.split()
-        minute, utc_hour = int(minute_text), int(hour_text)
     except (ValueError, AttributeError):
         return False
-    if minute not in (0, 15) or (day, month, weekday) != ("*", "*", "*"):
+    if (day, month, weekday) != ("*", "*", "*"):
         return False
-    cairo_hour = (utc_hour + utc_offset_hours) % 24
-    return cairo_hour in approved_hours
-
+    minutes = _cron_field_values(minute_text, 0, 59)
+    hours = _cron_field_values(hour_text, 0, 23)
+    if not minutes or not hours or not minutes.issubset({0, 15}):
+        return False
+    current_utc_hour = now.astimezone(datetime.timezone.utc).hour
+    # A delayed schedule event is left to the separate 13:15 recovery
+    # watchdog once the approved local window has passed.
+    if now.hour not in approved_hours or now.minute > 15:
+        return False
+    return current_utc_hour in hours
 
 def already_published_today(articles, now=None, recipe_slugs=None):
     """Return any published article from today's dedicated Recipes blog.
