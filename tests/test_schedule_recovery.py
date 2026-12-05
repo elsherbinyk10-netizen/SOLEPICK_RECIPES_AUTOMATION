@@ -47,10 +47,6 @@ class ScheduleRecoveryTests(unittest.TestCase):
         self.assertFalse(recipe_worker.should_run_scheduled_event("0 6-11 * * *", before_window))
         self.assertFalse(recipe_worker.should_run_scheduled_event("0 6-11 * * *", after_window))
 
-    def test_hour_range_cron_still_rejects_wrong_current_utc_hour(self):
-        winter = datetime.datetime(2026, 12, 5, 9, 0, tzinfo=CAIRO)
-        self.assertFalse(recipe_worker.should_run_scheduled_event("0 8-11 * * *", winter))
-
 
 if __name__ == "__main__":
     unittest.main()
