@@ -35,6 +35,22 @@ class ScheduleRecoveryTests(unittest.TestCase):
         now = datetime.datetime(2026, 11, 20, 14, 0, tzinfo=CAIRO)
         self.assertFalse(recipe_worker.should_run_scheduled_event("0 12 * * *", now))
 
+    def test_configured_hour_range_cron_is_accepted_only_inside_cairo_windows(self):
+        winter = datetime.datetime(2026, 12, 5, 9, 0, tzinfo=CAIRO)
+        summer = datetime.datetime(2026, 7, 20, 9, 0, tzinfo=CAIRO)
+        winter_recovery = datetime.datetime(2026, 12, 5, 13, 0, tzinfo=CAIRO)
+        before_window = datetime.datetime(2026, 12, 5, 8, 0, tzinfo=CAIRO)
+        after_window = datetime.datetime(2026, 12, 5, 13, 51, tzinfo=CAIRO)
+        self.assertTrue(recipe_worker.should_run_scheduled_event("0 6-11 * * *", winter))
+        self.assertTrue(recipe_worker.should_run_scheduled_event("0 6-11 * * *", summer))
+        self.assertTrue(recipe_worker.should_run_scheduled_event("0 6-11 * * *", winter_recovery))
+        self.assertFalse(recipe_worker.should_run_scheduled_event("0 6-11 * * *", before_window))
+        self.assertFalse(recipe_worker.should_run_scheduled_event("0 6-11 * * *", after_window))
+
+    def test_hour_range_cron_still_rejects_wrong_current_utc_hour(self):
+        winter = datetime.datetime(2026, 12, 5, 9, 0, tzinfo=CAIRO)
+        self.assertFalse(recipe_worker.should_run_scheduled_event("0 8-11 * * *", winter))
+
 
 if __name__ == "__main__":
     unittest.main()
