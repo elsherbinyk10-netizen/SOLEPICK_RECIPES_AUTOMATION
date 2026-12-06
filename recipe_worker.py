@@ -2317,32 +2317,10 @@ def main():
         "titles": [item.get("title") for item in candidates[:12]],
     }))
     if not candidates:
-        # Live trend feeds can be empty or too narrow even when the curated
-        # recipe catalogue contains unused, fully validated recipes. Fall back
-        # to the existing catalogue rather than silently publishing nothing.
-        # The same strict recipe, verified-video, licensed-photo, duplicate,
-        # and Shopify checks below still apply before an article can go live.
-        fallback_pool = [
-            item for item in candidate_pool
-            if item.get("slug")
-            and not (articles.get(item["slug"]) and articles[item["slug"]].get("isPublished"))
-        ]
-        fallback_candidates = []
-        for item in fallback_pool:
-            try:
-                make_recipe_specific(item)
-            except ValueError as error:
-                print(f"CATALOGUE FALLBACK HELD — recipe quality validation failed: {item.get('title', item.get('slug'))} | {error}")
-                continue
-            fallback_candidates.append(item)
-        if fallback_candidates:
-            offset = day_number % len(fallback_candidates)
-            fallback_candidates = fallback_candidates[offset:] + fallback_candidates[:offset]
-            candidates = fallback_candidates[:12]
-            print("CURATED CATALOGUE RECOVERY: live trend match unavailable; selected unused quality-checked recipes from the existing library. All video, image, duplicate, and Shopify checks remain mandatory.")
-            print("CATALOGUE RECOVERY CANDIDATES: " + json.dumps([item.get("title") for item in candidates]))
-        else:
-            print("NO PUBLISH: neither a direct trend match nor a quality-valid unused catalogue recipe is available.")
+        # User requirement: publish only recipes supported by current direct
+        # Google Trends or TikTok Creative Center signals. A curated/evergreen
+        # catalogue fallback is deliberately forbidden; no signal means no post.
+        print("NO PUBLISH: no eligible recipe has a current direct trend signal. Curated catalogue fallback is disabled.")
     if not candidates:
         raise RuntimeError("No unused recipe passed the trend or curated-catalogue quality gate.");
 
