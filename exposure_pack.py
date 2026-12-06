@@ -40,19 +40,33 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=10)
     args = ap.parse_args()
-    blog_id = os.environ.get("SHOPIFY_BLOG_ID", "").strip()
-    if not blog_id:
-        raise RuntimeError("SHOPIFY_BLOG_ID is required")
-    query = """query Exposure($id: ID!, $n: Int!) {
-      blog(id: $id) { articles(first: $n, reverse: true) {
-        nodes { title handle summary body isPublished tags image { url }
-          metafields(first: 10, namespace: "global") { nodes { key value } }
+    blog_handle = os.environ.get("SHOPIFY_BLOG_HANDLE", "recipes").strip().lower()
+    if not blog_handle:
+        raise RuntimeError("SHOPIFY_BLOG_HANDLE must identify the public Shopify blog handle")
+    query = """query Exposure($n: Int!) {
+      blogs(first: 50) {
+        nodes {
+          id handle title
+          articles(first: $n, reverse: true) {
+            nodes { title handle summary body isPublished tags image { url }
+              metafields(first: 10, namespace: "global") { nodes { key value } }
+            }
+          }
         }
-      } }
+      }
     }"""
-    data = graphql(query, {"id": blog_id, "n": max(1, min(args.limit, 10))})
+    data = graphql(query, {"n": max(1, min(args.limit, 10))})
+    blogs = (data.get("blogs") or {}).get("nodes", [])
+    blog = next((item for item in blogs if str(item.get("handle", "")).lower() == blog_handle), None)
+    if blog is None:
+        available = ", ".join(sorted(str(item.get("handle", "")) for item in blogs))
+        raise RuntimeError(
+            f"Shopify blog handle '{blog_handle}' was not found. Available handles: {available or '(none)'}"
+        )
+    articles = (blog.get("articles") or {}).get("nodes", [])
+    print(f"Resolved Shopify blog '{blog_handle}' to its live Admin API ID; found {len(articles)} article records.")
     packs = []
-    for article in (data.get("blog") or {}).get("articles", {}).get("nodes", []):
+    for article in articles:
         if not article.get("isPublished") or not article.get("handle"):
             continue
         title = inspect(article.get("title"))[0]
