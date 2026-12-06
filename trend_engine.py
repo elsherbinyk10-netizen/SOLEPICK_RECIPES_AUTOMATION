@@ -93,7 +93,7 @@ def fetch_food_trend_signals(timeout=10, now=None):
                     published = parsedate_to_datetime(pub_date)
                     if published.tzinfo is None:
                         published = published.replace(tzinfo=timezone.utc)
-                    if published < now - timedelta(days=14):
+                    if published < now - timedelta(hours=24):
                         continue
                 except (TypeError, ValueError, OverflowError):
                     pass
