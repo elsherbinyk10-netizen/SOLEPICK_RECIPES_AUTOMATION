@@ -25,7 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
+      # Pin the exact store verified for SolePick; do not rely on a stale/mis-set domain secret.
+      SHOPIFY_STORE_DOMAIN: "0mxbjk-cz.myshopify.com"
       SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
       SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
       SHOPIFY_BLOG_ID: ${{ secrets.SHOPIFY_BLOG_ID }}
