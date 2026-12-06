@@ -29,7 +29,7 @@ jobs:
       SHOPIFY_STORE_DOMAIN: "0mxbjk-cz.myshopify.com"
       SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
       SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
-      SHOPIFY_BLOG_ID: ${{ secrets.SHOPIFY_BLOG_ID }}
+      SHOPIFY_BLOG_HANDLE: "recipes"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
