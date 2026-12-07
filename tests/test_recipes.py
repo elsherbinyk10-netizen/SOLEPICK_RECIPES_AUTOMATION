@@ -1118,5 +1118,30 @@ class RecipePhotoRelevanceTests(unittest.TestCase):
         self.assertFalse(has_format)
 
 
+
+    def test_semantic_duplicate_guard_blocks_reworded_published_recipe(self):
+        recipe = {"title": "Crispy Egg-Stuffed Paratha"}
+        articles = {
+            "crispy-cheesy-egg-stuffed-paratha": {
+                "title": "Crispy Cheesy Egg-Stuffed Paratha (Quick Breakfast Recipe)",
+                "handle": "crispy-cheesy-egg-stuffed-paratha",
+                "isPublished": True,
+            }
+        }
+        duplicate = recipe_worker.find_semantic_duplicate_recipe(recipe, articles)
+        self.assertIsNotNone(duplicate)
+        self.assertEqual(duplicate["handle"], "crispy-cheesy-egg-stuffed-paratha")
+
+    def test_semantic_duplicate_guard_allows_distinct_recipe(self):
+        recipe = {"title": "Crispy Chicken Quesadillas with Cheddar and Peppers"}
+        articles = {
+            "crispy-cheesy-egg-stuffed-paratha": {
+                "title": "Crispy Cheesy Egg-Stuffed Paratha (Quick Breakfast Recipe)",
+                "handle": "crispy-cheesy-egg-stuffed-paratha",
+                "isPublished": True,
+            }
+        }
+        self.assertIsNone(recipe_worker.find_semantic_duplicate_recipe(recipe, articles))
+
 if __name__ == "__main__":
     unittest.main()
