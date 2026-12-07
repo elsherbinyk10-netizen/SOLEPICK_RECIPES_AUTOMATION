@@ -1,6 +1,6 @@
 import unittest
 
-from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_trend_match
+from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_trend_match, collect_all_food_trend_signals
 
 
 class RecipeTrendTests(unittest.TestCase):
@@ -91,6 +91,16 @@ class RecipeTrendTests(unittest.TestCase):
         low = dict(stale, published_at="2026-12-05T00:00:00+00:00", views=10_000)
         self.assertFalse(has_direct_trend_match(recipe, [stale]))
         self.assertFalse(has_direct_trend_match(recipe, [low]))
+
+
+    def test_one_time_seed_uses_only_fresh_verified_social_signal(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"ONE_TIME_TREND_SEED": "chicken-quesadilla"}):
+            signals = collect_all_food_trend_signals()
+        self.assertEqual(len(signals), 1)
+        self.assertEqual(signals[0]["source"], "social_trend_monitor")
+        self.assertEqual(signals[0]["views"], 1_500_000)
+        self.assertTrue(has_direct_trend_match({"title": "Crispy Chicken Quesadillas"}, signals))
 
 if __name__ == "__main__":
     unittest.main()
