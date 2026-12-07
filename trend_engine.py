@@ -288,7 +288,7 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
 
 
 def collect_all_food_trend_signals():
-    """Combine Google News coverage, Google trending searches and public TikTok trend names."""
+    """Combine Google News, Google Trends, TikTok and dated high-view public social trend evidence."""
     combined = []
     combined.extend(fetch_food_trend_signals())
     combined.extend(fetch_google_search_trends())
