@@ -132,6 +132,13 @@ class TrendRecipeBuilderTests(unittest.TestCase):
         self.assertEqual(recipes[0]["slug"], "crispy-chicken-quesadillas-with-cheddar-and-peppers")
         self.assertGreaterEqual(len(recipes[0]["instructions"]), 4)
 
+
+    def test_previously_published_egg_paratha_is_not_reintroduced(self):
+        recipes = generate_trend_recipe_candidates([
+            {"text": "egg stuffed paratha is trending", "source": "google_trends"}
+        ])
+        self.assertEqual(recipes, [])
+
 if __name__ == "__main__":
     unittest.main()
 
