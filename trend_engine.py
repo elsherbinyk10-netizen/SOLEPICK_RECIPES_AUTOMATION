@@ -306,6 +306,13 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
 
 def collect_all_food_trend_signals():
     """Combine Google News, Google Trends, TikTok and dated high-view public social trend evidence."""
+    if os.getenv("ONE_TIME_TREND_SEED") == "scrollsonar-live":
+        social = fetch_social_trend_monitor_signals(timeout=4)
+        if social:
+            print("ONE-TIME PUBLISH: using only the refreshed, dated social trend ranking; no cached trend data.")
+            return social
+        print("ONE-TIME PUBLISH: current social trend ranking unavailable; refusing to substitute cached data.")
+        return []
     combined = []
     combined.extend(fetch_food_trend_signals(timeout=4))
     combined.extend(fetch_google_search_trends(timeout=5))
