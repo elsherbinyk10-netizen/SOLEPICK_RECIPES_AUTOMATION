@@ -619,20 +619,20 @@ def find_verified_recipe_video(recipe, excluded_video_ids=None):
     identity_terms = [token for token in tokens if token not in flavor_terms]
     compact_title = " ".join(identity_terms) or title
     queries = [
-        *(f"ytsearch30:{title} {publisher} official recipe" for publisher in AUTHORIZED_VIDEO_CHANNELS.values()),
-        f"ytsearch50:{title} recipe",
-        f"ytsearch50:{title} cooking",
-        f"ytsearch30:{title} official recipe video",
-        *(f"ytsearch30:{compact_title} {publisher} recipe" for publisher in AUTHORIZED_VIDEO_CHANNELS.values()),
-        f"ytsearch50:{compact_title} recipe",
-        f"ytsearch50:{compact_title} cooking",
+        *(f"ytsearch5:{title} {publisher} official recipe" for publisher in AUTHORIZED_VIDEO_CHANNELS.values()),
+        f"ytsearch5:{title} recipe",
+        f"ytsearch5:{title} cooking",
+        f"ytsearch5:{title} official recipe video",
+        *(f"ytsearch5:{compact_title} {publisher} recipe" for publisher in AUTHORIZED_VIDEO_CHANNELS.values()),
+        f"ytsearch5:{compact_title} recipe",
+        f"ytsearch5:{compact_title} cooking",
     ]
     failures = 0
     # Search broadly across several independent indexes. The previous 24-ID cap
     # exhausted the first YouTube query before the second query could contribute
     # useful alternatives, making temporary search-index noise look like no media.
     max_video_candidates = 24
-    for search_query in queries[:4]:
+    for search_query in queries:
         if len(seen) >= max_video_candidates:
             break
         options = {
@@ -692,7 +692,7 @@ def find_verified_recipe_video(recipe, excluded_video_ids=None):
         f"{title} recipe",
         f"{title} cooking",
     ]
-    for query in fallback_queries[:3]:
+    for query in fallback_queries:
         for entry in search_verified_recipe_videos(query):
             video_id = entry["id"]
             if video_id in seen:
