@@ -206,7 +206,27 @@ PATTERNS = (
         "instructions": ["Coarsely grate the cucumber. Place it in a clean towel and squeeze firmly to remove as much liquid as possible.", "Spoon the Greek yogurt into a bowl. Stir in the grated cucumber, garlic, olive oil and lemon juice.", "Fold in the dill and optional mint. Season with salt and black pepper.", "Cover and refrigerate for at least 20 minutes so the flavours can develop.", "Stir before serving. Keep refrigerated and use within 2 days."],
         "prep_minutes": 10, "cook_minutes": 0, "servings": 4,
     }
-)
+,
+    {
+        "key": "egg-stuffed-paratha",
+        "needles": ("egg stuffed paratha", "egg-stuffed paratha", "egg paratha", "stuffed paratha"),
+        "title": "Crispy Egg-Stuffed Paratha",
+        "description": "A flaky pan-crisped whole-wheat paratha filled with softly spiced egg, onion and coriander, cooked until golden and served with cooling yogurt.",
+        "tags": ["breakfast", "egg", "paratha", "Indian-inspired", "quick-and-easy", "high protein"],
+        "ingredients": ["2 large eggs", "2 tablespoons finely diced red onion", "1 tablespoon chopped fresh coriander", "1 small green chilli, deseeded and finely chopped, optional", "1/4 teaspoon ground cumin", "1/4 teaspoon fine salt", "2 whole-wheat parathas (about 18 cm each), thawed if frozen", "1 teaspoon neutral oil, divided", "2 tablespoons plain yogurt, to serve", "Lemon wedges, to serve"],
+        "instructions": ["Whisk the eggs with the onion, coriander, optional chilli, cumin and salt until evenly combined.", "Warm a non-stick skillet over medium heat and add half the oil. Pour in half the egg mixture and cook for 20–30 seconds, gently drawing the edges inward while the centre is still slightly runny.", "Lay one paratha over the egg and press lightly so it adheres. Cook for 45–60 seconds until the egg is set enough to flip, then turn carefully so the paratha is underneath.", "Cook for 1–2 minutes, pressing gently with a spatula, until the paratha is golden and crisp. Flip once more for 20–30 seconds if needed; ensure the egg filling is fully set and reaches 71°C (160°F).", "Transfer to a board and repeat with the remaining egg mixture, paratha and oil. Cut into wedges and serve hot with yogurt and lemon."],
+        "prep_minutes": 8, "cook_minutes": 8, "servings": 2,
+    },
+    {
+        "key": "crispy-chicken-quesadillas",
+        "needles": ("crispy chicken quesadillas", "chicken quesadilla", "chicken quesadillas"),
+        "title": "Crispy Chicken Quesadillas with Cheddar and Peppers",
+        "description": "Golden, crisp-edged tortillas filled with seasoned chicken, sweet peppers and melted cheddar, served with a quick lime-yogurt dip.",
+        "tags": ["dinner", "chicken", "quesadilla", "Mexican-inspired", "quick-and-easy", "high protein"],
+        "ingredients": ["350 g boneless skinless chicken breast, cut into small pieces", "1 tablespoon olive oil", "1 teaspoon smoked paprika", "1/2 teaspoon ground cumin", "1/2 teaspoon garlic powder", "1/2 teaspoon fine salt", "1 small red bell pepper, finely diced", "4 medium flour tortillas", "120 g grated cheddar or Monterey Jack", "2 spring onions, thinly sliced", "80 g plain Greek yogurt", "1 tablespoon lime juice"],
+        "instructions": ["Toss the chicken with the olive oil, smoked paprika, cumin, garlic powder and salt.", "Heat a large skillet over medium-high heat. Cook the chicken for 6–8 minutes, turning, until browned and the thickest pieces reach 74°C (165°F). Transfer to a plate.", "Add the diced pepper to the skillet and cook for 2–3 minutes until just tender. Return the chicken to the pan and stir in the spring onions.", "Scatter cheese over one half of each tortilla, add the chicken mixture, then fold the tortilla over to enclose the filling.", "Cook the quesadillas in a clean lightly oiled skillet over medium heat for 2–3 minutes per side, pressing gently, until both sides are crisp and the cheese has melted. Cut into wedges.", "Stir the Greek yogurt and lime juice together and serve alongside the hot quesadillas."],
+        "prep_minutes": 15, "cook_minutes": 15, "servings": 4,
+    })
  
 def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
     """Return up to limit new, complete recipes only when current signals match a reviewed pattern."""
