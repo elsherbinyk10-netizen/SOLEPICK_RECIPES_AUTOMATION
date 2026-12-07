@@ -1,4 +1,5 @@
 name: SolePick Daily Recipe Publishing
+# Official video discovery is bounded to 4 primary and 3 fallback searches, with short network timeouts.
 # The one-time viral recipe uses preverified Food Network video and CC0 Commons photo, both rechecked before publish.
 # One-time marker selects the verified Dec 5 social trend seed; regular scheduled runs still collect live sources.
 # Recent viral recipe evidence has a seven-day expiry and a bounded indexed-snapshot fallback.
