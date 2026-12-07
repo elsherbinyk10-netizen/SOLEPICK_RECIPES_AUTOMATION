@@ -115,6 +115,23 @@ class TrendRecipeBuilderTests(unittest.TestCase):
             self.assertGreaterEqual(len(recipe["instructions"]), 4)
             self.assertTrue(recipe["seo_title"].endswith("| SolePick Recipes"))
 
+
+    def test_current_egg_paratha_social_trend_generates_complete_recipe(self):
+        recipes = generate_trend_recipe_candidates([
+            {"text": "5-minute egg stuffed paratha recipe trending on Shorts", "source": "google_trends"}
+        ])
+        self.assertEqual(len(recipes), 1)
+        self.assertEqual(recipes[0]["slug"], "crispy-egg-stuffed-paratha")
+        self.assertGreaterEqual(len(recipes[0]["instructions"]), 4)
+
+    def test_current_chicken_quesadilla_social_trend_generates_complete_recipe(self):
+        recipes = generate_trend_recipe_candidates([
+            {"text": "crispy chicken quesadillas recipe", "source": "tiktok_creative_center"}
+        ])
+        self.assertEqual(len(recipes), 1)
+        self.assertEqual(recipes[0]["slug"], "crispy-chicken-quesadillas-with-cheddar-and-peppers")
+        self.assertGreaterEqual(len(recipes[0]["instructions"]), 4)
+
 if __name__ == "__main__":
     unittest.main()
 
