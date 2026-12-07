@@ -1,4 +1,5 @@
 name: SolePick Daily Recipe Publishing
+# One-time marker now reads the refreshed Dec 7 social ranking live; no cached trend snapshot is used.
 # Live multi-market trend requests now use bounded four-to-five-second timeouts [publish-one-recipe].
 # Retry with an eight-candidate cap and five-second official-video metadata timeouts [publish-one-recipe].
 # One-time retry uses freshly fetched dated social trend data only; every media and duplicate gate remains mandatory.
