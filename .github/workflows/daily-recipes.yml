@@ -44,15 +44,15 @@ on:
 permissions:
   contents: write
 
-# All actual publishers (scheduled and manual dispatch) share one lock.
-# Push-triggered CI runs use a separate key because pushes are never allowed to publish.
+# Scheduled/manual publishers and the explicit one-recipe marker share one lock.
+# Ordinary push CI remains separate and cannot publish.
 concurrency:
-  group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'solepick-daily-publisher' || format('solepick-ci-{0}', github.ref) }}
+  group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-one-recipe]'))) && 'solepick-daily-publisher' || format('solepick-ci-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
   publish-recipe:
-    # Run quality tests for pull requests and pushes. Shopify publishing steps remain gated to schedule/workflow_dispatch.
+    # Run quality tests for all events. Publishing is limited to schedule/manual dispatch or the explicit one-recipe marker.
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -106,10 +106,9 @@ jobs:
           exit 1
 
       - name: Publish daily Shopify recipe
-        # Shopify publishing is permitted only from scheduled runs or an explicit
-        # workflow_dispatch. Commits (including recovery-marker commits) are CI-only.
-        # This prevents rapid push commits from starting parallel publishers and
-        # bypassing the Cairo-day cap through a read-before-write race.
+        # Shopify publishing is permitted from scheduled/manual runs or one explicit
+        # [publish-one-recipe] push marker. That marker shares the publisher lock,
+        # and the worker still enforces the live-trend, media and Cairo-day guards.
         if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-one-recipe]')))
         env:
           SHOPIFY_STORE_DOMAIN: ${{ vars.SHOPIFY_STORE_DOMAIN || '0mxbjk-cz.myshopify.com' }} # Set this repository variable only for an intentional SolePick store migration.
