@@ -1977,7 +1977,7 @@ def repair_existing_article_video(blog_id, handle, recipes):
     if re.search(r"<h[1-6][^>]*>\\s*Recipe Video\\s*</h[1-6]>", saved_body, flags=re.IGNORECASE):
         raise RuntimeError("Shopify saved the legacy Recipe Video heading that the storefront cleanup script removes.")
     print(f"REPAIR VERIFIED: existing article updated without creating a new article | handle={handle} | video={video['url']}")
-    return updated
+    return verified
 
 
 def publish_existing(article):
