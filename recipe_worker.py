@@ -190,7 +190,7 @@ def _video_title_score(recipe_title, video_title):
     plural_aliases = {
         "pinsa": "pizza", "bowls": "bowl", "tacos": "taco", "noodles": "noodle",
         "parfaits": "parfait", "fajitas": "fajita", "potatoes": "potato",
-        "prawns": "shrimp", "wraps": "wrap", "sandwiches": "sandwich",
+        "prawns": "shrimp", "wraps": "wrap", "sandwiches": "sandwich", "quesadillas": "quesadilla",
     }
     wanted = {plural_aliases.get(x, x) for x in wanted}
     found = {plural_aliases.get(x, x) for x in re.findall(r"[a-z0-9]+", video_title.lower()) if x not in stop}
@@ -205,6 +205,8 @@ def _video_title_score(recipe_title, video_title):
     # A few dishes have stable, distinctive names that official cooking videos
     # commonly use without repeating every flavor adjective from our editorial title.
     # Accept only the exact dish anchor; channel identity and live oEmbed checks remain mandatory.
+    if "quesadilla" in wanted and "quesadilla" in found and "chicken" in wanted and "chicken" in found:
+        return 0.85
     if "ramen" in wanted and "ramen" in found:
         return 1.0
     if {"dirty", "soda"} <= wanted and {"dirty", "soda"} <= found:
