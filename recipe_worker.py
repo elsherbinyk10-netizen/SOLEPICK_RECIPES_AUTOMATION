@@ -900,7 +900,7 @@ def search_openverse_recipe_image(recipe, used_urls, used_identities, searches, 
     """Search Openverse for commercially reusable food photography with full attribution."""
     checked = 0
     seen = set()
-    for search_text in searches[:10]:
+    for search_text in searches[:6]:
         # Openverse anonymous pagination is capped at 20 results per page.
         # A larger page_size is rejected by the live API (HTTP 400), which
         # previously made every search phrase fail before image screening.
