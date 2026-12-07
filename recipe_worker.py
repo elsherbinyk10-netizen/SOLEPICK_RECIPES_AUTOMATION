@@ -631,14 +631,14 @@ def find_verified_recipe_video(recipe, excluded_video_ids=None):
     # Search broadly across several independent indexes. The previous 24-ID cap
     # exhausted the first YouTube query before the second query could contribute
     # useful alternatives, making temporary search-index noise look like no media.
-    max_video_candidates = 160
-    for search_query in queries:
+    max_video_candidates = 24
+    for search_query in queries[:4]:
         if len(seen) >= max_video_candidates:
             break
         options = {
             "quiet": True, "no_warnings": True, "skip_download": True,
             "extract_flat": True, "noplaylist": True, "ignoreerrors": True,
-            "socket_timeout": 12, "retries": 1,
+            "socket_timeout": 6, "retries": 0,
             # Use YouTube's embeddable web client: it is designed for public
             # embedded playback and avoids relying on a signed-in browser session.
             "extractor_args": {"youtube": {"player_client": ["web_embedded"]}},
@@ -692,7 +692,7 @@ def find_verified_recipe_video(recipe, excluded_video_ids=None):
         f"{title} recipe",
         f"{title} cooking",
     ]
-    for query in fallback_queries:
+    for query in fallback_queries[:3]:
         for entry in search_verified_recipe_videos(query):
             video_id = entry["id"]
             if video_id in seen:
