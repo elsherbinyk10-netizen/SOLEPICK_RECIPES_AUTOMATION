@@ -291,10 +291,10 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
 def collect_all_food_trend_signals():
     """Combine Google News, Google Trends, TikTok and dated high-view public social trend evidence."""
     combined = []
-    combined.extend(fetch_food_trend_signals())
-    combined.extend(fetch_google_search_trends())
-    combined.extend(fetch_tiktok_food_trends())
-    combined.extend(fetch_social_trend_monitor_signals())
+    combined.extend(fetch_food_trend_signals(timeout=4))
+    combined.extend(fetch_google_search_trends(timeout=5))
+    combined.extend(fetch_tiktok_food_trends(timeout=5))
+    combined.extend(fetch_social_trend_monitor_signals(timeout=4))
     deduped = {}
     for signal in combined:
         # Keep source identity: a Google News discovery duplicate must never
