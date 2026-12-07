@@ -1,4 +1,5 @@
 name: SolePick Daily Recipe Publishing
+# Guarded one-recipe retry after removing hard-coded trend evidence [publish-one-recipe].
 # Guarded retry after bounded video and image discovery [publish-one-recipe].
 # Openverse discovery is bounded to six phrases with eight-second requests; licence, attribution, relevance and quality checks remain required.
 # Social trend signals require live dated view counts; no hard-coded snapshot can qualify a recipe.
