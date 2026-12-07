@@ -69,5 +69,28 @@ class RecipeTrendTests(unittest.TestCase):
         self.assertGreater(score_recipe_trends(recipe, [{"text": "lemon herb chicken", "source": "google_trends"}]), 0)
 
 
+
+    def test_recent_high_view_social_monitor_signal_qualifies(self):
+        recipe = {"title": "Crispy Chicken Quesadillas"}
+        signal = {
+            "text": "Crispy Chicken Quesadillas chicken quesadilla",
+            "source": "social_trend_monitor",
+            "views": 1_500_000,
+            "published_at": "2026-12-05T00:00:00+00:00",
+        }
+        self.assertTrue(has_direct_trend_match(recipe, [signal]))
+
+    def test_stale_or_low_view_social_monitor_signal_does_not_qualify(self):
+        recipe = {"title": "Crispy Chicken Quesadillas"}
+        stale = {
+            "text": "Crispy Chicken Quesadillas chicken quesadilla",
+            "source": "social_trend_monitor",
+            "views": 1_500_000,
+            "published_at": "2026-11-01T00:00:00+00:00",
+        }
+        low = dict(stale, published_at="2026-12-05T00:00:00+00:00", views=10_000)
+        self.assertFalse(has_direct_trend_match(recipe, [stale]))
+        self.assertFalse(has_direct_trend_match(recipe, [low]))
+
 if __name__ == "__main__":
     unittest.main()
