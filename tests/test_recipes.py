@@ -1143,5 +1143,12 @@ class RecipePhotoRelevanceTests(unittest.TestCase):
         }
         self.assertIsNone(recipe_worker.find_semantic_duplicate_recipe(recipe, articles))
 
+
+    def test_official_chicken_quesadilla_video_title_variant_is_accepted(self):
+        recipe = {"title": "Crispy Chicken Quesadillas with Cheddar and Peppers"}
+        video_title = "Ree Drummond's Chicken Jalapeno Popper Quesadilla | Food Network"
+        self.assertGreaterEqual(recipe_worker._video_title_score(recipe["title"], video_title), 0.8)
+        self.assertTrue(recipe_worker._video_title_is_compatible(recipe, video_title))
+
 if __name__ == "__main__":
     unittest.main()
