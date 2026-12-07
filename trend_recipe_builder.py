@@ -208,14 +208,14 @@ PATTERNS = (
     }
 ,
     {
-        "key": "egg-stuffed-paratha",
-        "needles": ("egg stuffed paratha", "egg-stuffed paratha", "egg paratha", "stuffed paratha"),
-        "title": "Crispy Egg-Stuffed Paratha",
-        "description": "A flaky pan-crisped whole-wheat paratha filled with softly spiced egg, onion and coriander, cooked until golden and served with cooling yogurt.",
-        "tags": ["breakfast", "egg", "paratha", "Indian-inspired", "quick-and-easy", "high protein"],
-        "ingredients": ["2 large eggs", "2 tablespoons finely diced red onion", "1 tablespoon chopped fresh coriander", "1 small green chilli, deseeded and finely chopped, optional", "1/4 teaspoon ground cumin", "1/4 teaspoon fine salt", "2 whole-wheat parathas (about 18 cm each), thawed if frozen", "1 teaspoon neutral oil, divided", "2 tablespoons plain yogurt, to serve", "Lemon wedges, to serve"],
-        "instructions": ["Whisk the eggs with the onion, coriander, optional chilli, cumin and salt until evenly combined.", "Warm a non-stick skillet over medium heat and add half the oil. Pour in half the egg mixture and cook for 20–30 seconds, gently drawing the edges inward while the centre is still slightly runny.", "Lay one paratha over the egg and press lightly so it adheres. Cook for 45–60 seconds until the egg is set enough to flip, then turn carefully so the paratha is underneath.", "Cook for 1–2 minutes, pressing gently with a spatula, until the paratha is golden and crisp. Flip once more for 20–30 seconds if needed; ensure the egg filling is fully set and reaches 71°C (160°F).", "Transfer to a board and repeat with the remaining egg mixture, paratha and oil. Cut into wedges and serve hot with yogurt and lemon."],
-        "prep_minutes": 8, "cook_minutes": 8, "servings": 2,
+        "key": "creamy-chicken-pot-pie-soup",
+        "needles": ("chicken pot pie soup", "creamy chicken pot pie", "pot pie soup"),
+        "title": "Creamy Chicken Pot Pie Soup with Flaky Herb Biscuits",
+        "description": "A comforting chicken pot pie soup with tender chicken, carrots, celery and peas in a creamy herb broth, finished with crisp baked biscuit pieces.",
+        "tags": ["dinner", "chicken", "soup", "comfort-food", "winter recipes"],
+        "ingredients": ["450 g boneless skinless chicken breast or thighs", "1 tablespoon olive oil", "1 medium onion, finely diced", "2 carrots, diced", "2 celery ribs, diced", "2 garlic cloves, minced", "2 tablespoons plain flour", "750 ml low-sodium chicken stock", "250 ml whole milk", "150 g frozen peas", "1 teaspoon dried thyme", "1/2 teaspoon dried sage", "1/2 teaspoon fine salt", "1/4 teaspoon black pepper", "1 tablespoon chopped parsley", "4 small ready-to-bake buttermilk biscuits, baked separately according to pack directions"],
+        "instructions": ["Heat the olive oil in a large heavy saucepan over medium heat. Add the chicken and brown for 3–4 minutes per side; it does not need to cook through yet. Transfer to a plate.", "Add the onion, carrots and celery to the same pan. Cook for 5–6 minutes until beginning to soften, then stir in the garlic for 30 seconds.", "Sprinkle the flour over the vegetables and stir for 1 minute. Gradually whisk in the chicken stock, scraping up any browned bits.", "Return the chicken to the pan. Add the thyme, sage, salt and pepper. Bring to a gentle simmer, cover partially and cook for 12–16 minutes until the chicken reaches 74°C (165°F).", "Remove the chicken, shred it with two forks, then return it to the soup. Stir in the milk and peas and simmer gently for 4–5 minutes; do not boil hard after adding the milk.", "Taste and adjust the seasoning. Stir in the parsley and serve with separately baked biscuits broken over each bowl so they stay crisp."],
+        "prep_minutes": 15, "cook_minutes": 30, "servings": 4,
     },
     {
         "key": "crispy-chicken-quesadillas",
