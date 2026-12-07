@@ -139,6 +139,19 @@ class TrendRecipeBuilderTests(unittest.TestCase):
         ])
         self.assertEqual(recipes, [])
 
+
+    def test_social_monitor_viral_chicken_quesadilla_signal_generates_recipe(self):
+        recipes = generate_trend_recipe_candidates([
+            {
+                "text": "Crispy Chicken Quesadillas chicken quesadilla",
+                "source": "social_trend_monitor",
+                "views": 1_500_000,
+                "published_at": "2026-12-05T00:00:00+00:00",
+            }
+        ])
+        self.assertEqual(len(recipes), 1)
+        self.assertEqual(recipes[0]["slug"], "crispy-chicken-quesadillas-with-cheddar-and-peppers")
+
 if __name__ == "__main__":
     unittest.main()
 
