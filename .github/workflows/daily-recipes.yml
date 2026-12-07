@@ -1,4 +1,5 @@
 name: SolePick Daily Recipe Publishing
+# Openverse discovery is bounded to six phrases with eight-second requests; licence, attribution, relevance and quality checks remain required.
 # Social trend signals require live dated view counts; no hard-coded snapshot can qualify a recipe.
 # Official video discovery is bounded to 4 primary and 3 fallback searches, with short network timeouts.
 # The one-time viral recipe uses preverified Food Network video and CC0 Commons photo, both rechecked before publish.
