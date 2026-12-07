@@ -932,7 +932,7 @@ def search_openverse_recipe_image(recipe, used_urls, used_identities, searches, 
             )
             for attempt in range(1):
                 try:
-                    with urllib.request.urlopen(request, timeout=8) as response:
+                    with urllib.request.urlopen(request, timeout=3) as response:
                         candidate_payload = json.loads(response.read().decode("utf-8"))
                     if isinstance(candidate_payload, dict):
                         results = candidate_payload.get("results") or []
