@@ -1,4 +1,5 @@
 name: SolePick Daily Recipe Publishing
+# Trend candidate matching, semantic duplicate protection and publisher video compatibility are covered by CI tests.
 # Scheduled daily trend refresh plus verified, serialized recipe publishing; no unverified media is published.
 
 on:
