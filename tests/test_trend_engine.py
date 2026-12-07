@@ -106,6 +106,7 @@ class RecipeTrendTests(unittest.TestCase):
 
 
     def test_current_scrollsonar_recipe_ranking_produces_dated_trend_signal(self):
+        from unittest.mock import patch
         page = """
         Trending recipe videos this week. The week of Dec 7, 2026.
         3 Crispy Chicken Quesadillas 🌮🧀 Prep 25 mins @thezachchoi · 1.4d old
