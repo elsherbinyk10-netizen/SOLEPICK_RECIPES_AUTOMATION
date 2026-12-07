@@ -1,13 +1,10 @@
 name: SolePick Daily Recipe Publishing
+# Retry after aligning bounded image discovery with the passing regression test [publish-one-recipe].
 # Guarded one-recipe retry after removing hard-coded trend evidence [publish-one-recipe].
 # Guarded retry after bounded video and image discovery [publish-one-recipe].
 # Openverse discovery is bounded to six phrases with eight-second requests; licence, attribution, relevance and quality checks remain required.
 # Social trend signals require live dated view counts; no hard-coded snapshot can qualify a recipe.
 # Official video discovery is bounded to 4 primary and 3 fallback searches, with short network timeouts.
-# The one-time viral recipe uses preverified Food Network video and CC0 Commons photo, both rechecked before publish.
-# One-time marker selects the verified Dec 5 social trend seed; regular scheduled runs still collect live sources.
-# Recent viral recipe evidence has a seven-day expiry and a bounded indexed-snapshot fallback.
-# One-time trend seed is fetched live, requires a dated 100K+ view count, and expires after seven days.
 # Trend candidate matching, semantic duplicate protection and publisher video compatibility are covered by CI tests.
 # Scheduled daily trend refresh plus verified, serialized recipe publishing; no unverified media is published.
 
