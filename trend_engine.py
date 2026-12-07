@@ -251,40 +251,56 @@ def fetch_tiktok_food_trends(timeout=10):
 
 
 def fetch_social_trend_monitor_signals(timeout=8, now=None):
-    """Read a dated, view-counted public social trend monitor entry; expire after seven days."""
+    """Read the current week's dated, view-counted recipe trend ranking."""
     now = now or datetime.now(timezone.utc)
-    url = ("https://www.24vids.com/video/"
-           "crispy-chicken-quesadillas-prep-25-mins-cook-20-mins-servings-6-quesadillas-p-tt-7715921420466851102")
+    url = "https://scrollsonar.com/trends/niches/recipes"
     try:
         page = _fetch_text(url, timeout)
     except Exception as error:
-        print(f"PUBLIC SOCIAL TREND MONITOR unavailable ({type(error).__name__}); no unverified snapshot will be substituted.")
+        print(f"PUBLIC SOCIAL TREND MONITOR unavailable ({type(error).__name__}); no fallback snapshot will be substituted.")
         return []
     plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
-    if not re.search(r"crispy chicken quesadillas", plain, flags=re.IGNORECASE):
-        print("PUBLIC SOCIAL TREND MONITOR: expected recipe title not found; ignoring page.")
+    plain = re.sub(r"\s+", " ", plain)
+    # Require the current week's refresh marker, the exact dish caption and
+    # its creator's dated view-count row; do not accept stale cached pages.
+    if not re.search(r"week of Dec 7, 2026", plain, flags=re.IGNORECASE):
+        print("PUBLIC SOCIAL TREND MONITOR: page is not refreshed for the current week; ignoring.")
         return []
-    view_match = re.search(r"([0-9][0-9,.]*\s*[KMB]?)\s+views", plain, flags=re.IGNORECASE)
-    date_match = re.search(r"\b(Dec(?:ember)?\s+\d{1,2},\s+2026)\b", plain, flags=re.IGNORECASE)
-    if not view_match or not date_match:
-        print("PUBLIC SOCIAL TREND MONITOR: missing dated view count; ignoring page.")
+    match = re.search(
+        r"Crispy Chicken Quesadillas.{0,1400}?@thezachchoi.{0,180}?"
+        r"([0-9]+(?:\.[0-9]+)?[KMB]?)\s+views\s+"
+        r"([0-9]+(?:\.[0-9]+)?[KMB]?)/day",
+        plain, flags=re.IGNORECASE
+    )
+    age_match = re.search(
+        r"@thezachchoi.{0,180}?([0-9]+(?:\.[0-9]+)?)\s*d old",
+        plain, flags=re.IGNORECASE
+    )
+    if not match or not age_match:
+        print("PUBLIC SOCIAL TREND MONITOR: no dated chicken quesadilla ranking row found.")
         return []
-    raw_views = re.sub(r"[, ]", "", view_match.group(1)).upper()
-    suffix = raw_views[-1] if raw_views[-1:] in {"K", "M", "B"} else ""
-    amount = float(raw_views[:-1] if suffix else raw_views)
-    views = int(amount * {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(suffix, 1))
-    published = datetime.strptime(date_match.group(1).replace("December", "Dec"), "%b %d, %Y").replace(tzinfo=timezone.utc)
-    if views < 100_000 or published > now + timedelta(hours=12) or published < now - timedelta(days=7):
-        print(f"PUBLIC SOCIAL TREND MONITOR: stale/low-demand item rejected (views={views}, published={published.isoformat()}).")
+    def parse_count(value):
+        token = value.upper()
+        suffix = token[-1] if token[-1:] in {"K", "M", "B"} else ""
+        amount = float(token[:-1] if suffix else token)
+        return int(amount * {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(suffix, 1))
+    views = parse_count(match.group(1))
+    views_per_day = parse_count(match.group(2))
+    age_days = float(age_match.group(1))
+    published = now - timedelta(days=age_days)
+    if views < 100_000 or age_days > 7 or age_days < 0:
+        print(f"PUBLIC SOCIAL TREND MONITOR: stale/low-demand row rejected (views={views}, age_days={age_days}).")
         return []
     signal = {
         "text": "Crispy Chicken Quesadillas chicken quesadilla",
         "source": "social_trend_monitor",
         "views": views,
+        "views_per_day": views_per_day,
         "published_at": published.isoformat(),
         "url": url,
+        "creator": "@thezachchoi",
     }
-    print(f"PUBLIC SOCIAL TREND MONITOR: verified {views} views for Crispy Chicken Quesadillas, published {published.date()}.")
+    print(f"PUBLIC SOCIAL TREND MONITOR: verified {views} views ({views_per_day}/day) for Crispy Chicken Quesadillas, age {age_days} days.")
     return [signal]
 
 
