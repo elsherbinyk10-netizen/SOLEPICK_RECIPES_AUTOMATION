@@ -1,4 +1,5 @@
 name: SolePick Daily Recipe Publishing
+# Recent viral recipe evidence has a seven-day expiry and a bounded indexed-snapshot fallback.
 # One-time trend seed is fetched live, requires a dated 100K+ view count, and expires after seven days.
 # Trend candidate matching, semantic duplicate protection and publisher video compatibility are covered by CI tests.
 # Scheduled daily trend refresh plus verified, serialized recipe publishing; no unverified media is published.
