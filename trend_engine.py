@@ -271,13 +271,14 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
             print(f"PUBLIC SOCIAL TREND MONITOR {source_name} unavailable ({type(error).__name__}); trying next live source.")
             continue
         plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
-        plain = re.sub(r"\\s+", " ", plain)
-        if not re.search(r"Crispy\\s+Chicken\\s+Quesadillas", plain, flags=re.IGNORECASE):
+        plain = re.sub(r"\s+", " ", plain)
+        row_start = plain.lower().find("crispy chicken quesadillas")
+        if row_start < 0:
             continue
-        if not re.search(r"@thezachchoi", plain, flags=re.IGNORECASE):
+        row = plain[row_start:row_start + 2400]
+        if not re.search(r"@thezachchoi", row, flags=re.IGNORECASE):
             continue
-
-        views_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s+views", plain, flags=re.IGNORECASE)
+        views_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\s+views", row, flags=re.IGNORECASE)
         if not views_match:
             continue
         views = parse_count(views_match.group(1))
@@ -287,23 +288,21 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
             if not re.search(rf"week of {re.escape(week_label)}", plain, flags=re.IGNORECASE):
                 print("PUBLIC SOCIAL TREND MONITOR: ScrollSonar page is not refreshed for the current week.")
                 continue
-            row_start = plain.lower().find("crispy chicken quesadillas")
-            row = plain[row_start:row_start + 2400]
-            age_match = re.search(r"([0-9]+(?:\\.[0-9]+)?)\\s*d\\s*old", row, flags=re.IGNORECASE)
-            daily_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s*/day", row, flags=re.IGNORECASE)
+            age_match = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*d\s*old", row, flags=re.IGNORECASE)
+            daily_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\s*/day", row, flags=re.IGNORECASE)
             if not age_match or not daily_match:
                 continue
             age_days = float(age_match.group(1))
             views_per_day = parse_count(daily_match.group(1))
         else:
-            date_match = re.search(r"Crispy\\s+Chicken\\s+Quesadillas.{0,2200}?([A-Z][a-z]{2}\\s+[0-9]{1,2},\\s+20[0-9]{2})", plain, flags=re.IGNORECASE)
+            date_match = re.search(r"([A-Z][a-z]{2}\s+[0-9]{1,2},\s+20[0-9]{2})", row)
             if not date_match:
                 continue
             try:
                 published = datetime.strptime(date_match.group(1), "%b %d, %Y").replace(tzinfo=timezone.utc)
             except ValueError:
                 continue
-            age_days = max(0.0, (now - published).total_seconds() / 86400)
+            age_days = (now - published).total_seconds() / 86400
             views_per_day = int(views / max(age_days, 1.0))
 
         if views < 100_000 or age_days > 7 or age_days < 0:
