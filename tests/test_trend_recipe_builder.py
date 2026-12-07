@@ -130,6 +130,10 @@ class TrendRecipeBuilderTests(unittest.TestCase):
         ])
         self.assertEqual(len(recipes), 1)
         self.assertEqual(recipes[0]["slug"], "crispy-chicken-quesadillas-with-cheddar-and-peppers")
+        self.assertEqual(recipes[0]["video_url"], "https://www.youtube.com/watch?v=b4cz_zkMjUU")
+        self.assertEqual(recipes[0]["video_channel_id"], "UC8Y-jrV8oR3s2Ix4viDkZtA")
+        self.assertEqual(recipes[0]["image_source_type"], "wikimedia_commons")
+        self.assertIn("CC0", recipes[0]["image_license"])
         self.assertGreaterEqual(len(recipes[0]["instructions"]), 4)
 
 
