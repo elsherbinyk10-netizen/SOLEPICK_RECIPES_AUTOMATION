@@ -1848,6 +1848,27 @@ def existing_articles(blog_id):
         after = conn["pageInfo"]["endCursor"]
 
 
+
+def find_semantic_duplicate_recipe(recipe, articles):
+    """Reject a newly generated title that substantially repeats a published recipe."""
+    ignored = {"a", "an", "and", "the", "with", "for", "recipe", "quick", "easy", "breakfast", "dinner"}
+    def tokens(value):
+        return {word for word in re.findall(r"[a-z0-9]+", str(value or "").lower()) if len(word) > 2 and word not in ignored}
+    wanted = tokens(recipe.get("title"))
+    if len(wanted) < 3:
+        return None
+    for article in (articles or {}).values():
+        if not article.get("isPublished"):
+            continue
+        existing = tokens(article.get("title"))
+        overlap = wanted & existing
+        # High coverage of the shorter title catches reworded duplicates while
+        # allowing genuinely distinct recipes that merely share one ingredient.
+        if len(overlap) >= 3 and len(overlap) / max(1, min(len(wanted), len(existing))) >= 0.80:
+            return article
+    return None
+
+
 def sync_published_recipe_categories(articles, recipes):
     """Backfill and correct canonical category tags for published library recipes."""
     category_tags = {"quick-and-easy", "fresh-and-green", "sweet-things", "comfort-food"}
@@ -2341,6 +2362,10 @@ def main():
 
         if existing and existing.get("isPublished"):
             print(f"Skipping already-published recipe: {recipe['title']} ({recipe['slug']}).")
+            continue
+        duplicate = find_semantic_duplicate_recipe(recipe, articles)
+        if duplicate:
+            print(f"SKIPPING SEMANTIC DUPLICATE: {recipe['title']} closely matches published article '{duplicate.get('title')}' ({duplicate.get('handle')}).")
             continue
 
         print(f"Selected for {now.date()} Cairo time: {recipe['title']} ({recipe['slug']})")
