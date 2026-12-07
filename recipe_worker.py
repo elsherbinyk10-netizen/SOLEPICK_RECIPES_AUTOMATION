@@ -900,7 +900,7 @@ def search_openverse_recipe_image(recipe, used_urls, used_identities, searches, 
     """Search Openverse for commercially reusable food photography with full attribution."""
     checked = 0
     seen = set()
-    for search_text in searches[:18]:
+    for search_text in searches[:6]:
         # Openverse anonymous pagination is capped at 20 results per page.
         # A larger page_size is rejected by the live API (HTTP 400), which
         # previously made every search phrase fail before image screening.
@@ -930,9 +930,9 @@ def search_openverse_recipe_image(recipe, used_urls, used_identities, searches, 
                 "https://api.openverse.org/v1/images/?" + params,
                 headers={"Accept": "application/json", "User-Agent": "SolePickRecipesBot/1.5 (+https://solepick.site; recipe image selection)"},
             )
-            for attempt in range(2):
+            for attempt in range(1):
                 try:
-                    with urllib.request.urlopen(request, timeout=20) as response:
+                    with urllib.request.urlopen(request, timeout=8) as response:
                         candidate_payload = json.loads(response.read().decode("utf-8"))
                     if isinstance(candidate_payload, dict):
                         results = candidate_payload.get("results") or []
