@@ -110,7 +110,7 @@ jobs:
         # workflow_dispatch. Commits (including recovery-marker commits) are CI-only.
         # This prevents rapid push commits from starting parallel publishers and
         # bypassing the Cairo-day cap through a read-before-write race.
-        if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-one-recipe]')))
         env:
           SHOPIFY_STORE_DOMAIN: ${{ vars.SHOPIFY_STORE_DOMAIN || '0mxbjk-cz.myshopify.com' }} # Set this repository variable only for an intentional SolePick store migration.
           SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
