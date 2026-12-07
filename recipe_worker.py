@@ -1972,9 +1972,9 @@ def repair_existing_article_video(blog_id, handle, recipes):
     if not verified or verified.get("handle") != handle or not verified.get("isPublished"):
         raise RuntimeError("Shopify read-after-write check did not confirm the repaired published article.")
     saved_body = verified.get("body") or ""
-    if video["embed_url"] not in saved_body or len(re.findall(r"<iframe\\b", saved_body, flags=re.IGNORECASE)) != 1:
+    if video["embed_url"] not in saved_body or len(re.findall(r"<iframe\b", saved_body, flags=re.IGNORECASE)) != 1:
         raise RuntimeError("Shopify read-after-write check did not find exactly one verified embedded video iframe.")
-    if re.search(r"<h[1-6][^>]*>\\s*Recipe Video\\s*</h[1-6]>", saved_body, flags=re.IGNORECASE):
+    if re.search(r"<h[1-6][^>]*>\s*Recipe Video\s*</h[1-6]>", saved_body, flags=re.IGNORECASE):
         raise RuntimeError("Shopify saved the legacy Recipe Video heading that the storefront cleanup script removes.")
     print(f"REPAIR VERIFIED: existing article updated without creating a new article | handle={handle} | video={video['url']}")
     return verified
