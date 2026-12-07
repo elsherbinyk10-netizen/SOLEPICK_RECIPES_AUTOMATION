@@ -6632,5 +6632,65 @@
     "trend_evidence_count": 0,
     "seo_title": "Easy Homemade Greek Tzatziki Sauce | SolePick Recipes",
     "seo_description": "A cool Greek yogurt and cucumber sauce with garlic, lemon, dill and olive oil, perfect with grilled chicken, pita or roasted vegetables."
+  },
+  {
+    "slug": "crispy-chicken-quesadillas-with-cheddar-and-peppers",
+    "title": "Crispy Chicken Quesadillas with Cheddar and Peppers",
+    "description": "Golden, crisp-edged tortillas filled with seasoned chicken, sweet peppers and melted cheddar, served with a quick lime-yogurt dip.",
+    "tags": [
+      "dinner",
+      "chicken",
+      "quesadilla",
+      "Mexican-inspired",
+      "quick-and-easy",
+      "high protein"
+    ],
+    "ingredients": [
+      "350 g boneless skinless chicken breast, cut into small pieces",
+      "1 tablespoon olive oil",
+      "1 teaspoon smoked paprika",
+      "1/2 teaspoon ground cumin",
+      "1/2 teaspoon garlic powder",
+      "1/2 teaspoon fine salt",
+      "1 small red bell pepper, finely diced",
+      "4 medium flour tortillas",
+      "120 g grated cheddar or Monterey Jack",
+      "2 spring onions, thinly sliced",
+      "80 g plain Greek yogurt",
+      "1 tablespoon lime juice"
+    ],
+    "instructions": [
+      "Toss the chicken with the olive oil, smoked paprika, cumin, garlic powder and salt.",
+      "Heat a large skillet over medium-high heat. Cook the chicken for 6–8 minutes, turning, until browned and the thickest pieces reach 74°C (165°F). Transfer to a plate.",
+      "Add the diced pepper to the skillet and cook for 2–3 minutes until just tender. Return the chicken to the pan and stir in the spring onions.",
+      "Scatter cheese over one half of each tortilla, add the chicken mixture, then fold the tortilla over to enclose the filling.",
+      "Cook the quesadillas in a clean lightly oiled skillet over medium heat for 2–3 minutes per side, pressing gently, until both sides are crisp and the cheese has melted. Cut into wedges.",
+      "Stir the Greek yogurt and lime juice together and serve alongside the hot quesadillas."
+    ],
+    "prep_minutes": 15,
+    "cook_minutes": 15,
+    "servings": 4,
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Chicken_Quesadilla_dish_at_Latin_Bistro_restaurant_Summit_NJ.JPG",
+    "image_alt": "Chicken quesadilla wedges served with guacamole, sour cream and salsa",
+    "image_verified": true,
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Chicken_Quesadilla_dish_at_Latin_Bistro_restaurant_Summit_NJ.JPG",
+    "image_author": "Tomwsulcer",
+    "image_license": "CC0 1.0 Universal Public Domain Dedication",
+    "image_license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "image_source_type": "wikimedia_commons",
+    "video_url": "https://www.youtube.com/watch?v=b4cz_zkMjUU",
+    "video_title": "How to Make Ree's Easy Chicken Quesadillas | Food Network",
+    "video_channel_id": "UC8Y-jrV8oR3s2Ix4viDkZtA",
+    "video_verified": true,
+    "trend_sources": [
+      "ScrollSonar current-week recipe trend ranking"
+    ],
+    "trend_evidence_count": 1,
+    "trend_evidence_url": "https://scrollsonar.com/trends/niches/recipes",
+    "trend_views": 1900000,
+    "trend_views_per_day": 1400000,
+    "trend_age_days": 1.4,
+    "seo_title": "Crispy Chicken Quesadillas with Cheddar and Peppers | SolePick Recipes",
+    "seo_description": "Make crispy chicken quesadillas with seasoned chicken, sweet peppers, melted cheddar and a quick lime-yogurt dip. Includes metric measurements and easy skillet steps."
   }
 ]
