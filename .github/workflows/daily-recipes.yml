@@ -133,6 +133,7 @@ jobs:
           REPAIR_HANDLE: ${{ inputs.repair_handle }}
           AUDIT_MISSING_VIDEOS: ${{ inputs.audit_missing_videos || false }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          ONE_TIME_TREND_SEED: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-one-recipe]') && 'scrollsonar-live' || '' }}
           ONE_TIME_TEST: ${{ inputs.one_time_test || false }}
           # For an explicitly marked one-time publish, let the worker select today's eligible recipe; do not hard-code yesterday's recipe slug.
           TARGET_RECIPE_SLUG: ''
