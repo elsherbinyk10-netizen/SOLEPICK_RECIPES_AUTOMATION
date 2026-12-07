@@ -1963,10 +1963,18 @@ def repair_existing_article_video(blog_id, handle, recipes):
     updated = result.get("article")
     if not updated or updated.get("handle") != handle or not updated.get("isPublished"):
         raise RuntimeError("Shopify did not confirm the existing published article was updated.")
-    saved_body = updated.get("body") or ""
-    if video["embed_url"] not in saved_body or len(re.findall(r"<iframe\b", saved_body, flags=re.IGNORECASE)) != 1:
-        raise RuntimeError("Shopify update response did not contain exactly one verified embedded video iframe.")
-    if re.search(r"<h[1-6][^>]*>\s*Recipe Video\s*</h[1-6]>", saved_body, flags=re.IGNORECASE):
+    # Shopify's articleUpdate payload may omit or return a stale body field.
+    # Verify the persisted article with a fresh read before reporting success.
+    verify_query = """query VerifyRepairedArticle($id: ID!) {
+      article(id: $id) { id title handle body isPublished }
+    }"""
+    verified = graphql(verify_query, {"id": existing["id"]}).get("article") or {}
+    if not verified or verified.get("handle") != handle or not verified.get("isPublished"):
+        raise RuntimeError("Shopify read-after-write check did not confirm the repaired published article.")
+    saved_body = verified.get("body") or ""
+    if video["embed_url"] not in saved_body or len(re.findall(r"<iframe\\b", saved_body, flags=re.IGNORECASE)) != 1:
+        raise RuntimeError("Shopify read-after-write check did not find exactly one verified embedded video iframe.")
+    if re.search(r"<h[1-6][^>]*>\\s*Recipe Video\\s*</h[1-6]>", saved_body, flags=re.IGNORECASE):
         raise RuntimeError("Shopify saved the legacy Recipe Video heading that the storefront cleanup script removes.")
     print(f"REPAIR VERIFIED: existing article updated without creating a new article | handle={handle} | video={video['url']}")
     return updated
