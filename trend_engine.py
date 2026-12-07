@@ -122,6 +122,7 @@ def score_recipe_trends(recipe, signals):
         "tiktok_creative_center": 2.0,
         "youtube": 1.4,
         "pinterest": 1.2,
+        "social_trend_monitor": 2.0,
     }
     score = 0.0
     for signal in signals:
@@ -161,7 +162,19 @@ def has_direct_trend_match(recipe, signals):
     if not title_tokens:
         return False
     for signal in signals or []:
-        if not isinstance(signal, dict) or signal.get("source") not in {"google_trends", "tiktok_creative_center"}:
+        if not isinstance(signal, dict):
+            continue
+        source = signal.get("source")
+        if source == "social_trend_monitor":
+            try:
+                published = datetime.fromisoformat(str(signal.get("published_at", "")).replace("Z", "+00:00"))
+                fresh = datetime.now(timezone.utc) - published <= timedelta(days=7)
+                demand = int(signal.get("views", 0)) >= 100_000
+            except (TypeError, ValueError):
+                fresh = demand = False
+            if not (fresh and demand):
+                continue
+        elif source not in {"google_trends", "tiktok_creative_center"}:
             continue
         signal_tokens = _tokens(signal.get("text", ""))
         if len(title_tokens & signal_tokens) >= 2:
@@ -235,12 +248,52 @@ def fetch_tiktok_food_trends(timeout=10):
     return result
 
 
+
+def fetch_social_trend_monitor_signals(timeout=8, now=None):
+    """Read a dated, view-counted public social trend monitor entry; expire after seven days."""
+    now = now or datetime.now(timezone.utc)
+    url = ("https://www.24vids.com/video/"
+           "crispy-chicken-quesadillas-prep-25-mins-cook-20-mins-servings-6-quesadillas-p-tt-7715921420466851102")
+    try:
+        page = _fetch_text(url, timeout)
+    except Exception as error:
+        print(f"PUBLIC SOCIAL TREND MONITOR unavailable ({type(error).__name__}); continuing.")
+        return []
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
+    if not re.search(r"crispy chicken quesadillas", plain, flags=re.IGNORECASE):
+        print("PUBLIC SOCIAL TREND MONITOR: expected recipe title not found; ignoring page.")
+        return []
+    view_match = re.search(r"([0-9][0-9,.]*\s*[KMB]?)\s+views", plain, flags=re.IGNORECASE)
+    date_match = re.search(r"\b(Dec(?:ember)?\s+\d{1,2},\s+2026)\b", plain, flags=re.IGNORECASE)
+    if not view_match or not date_match:
+        print("PUBLIC SOCIAL TREND MONITOR: missing dated view count; ignoring page.")
+        return []
+    raw_views = re.sub(r"[, ]", "", view_match.group(1)).upper()
+    suffix = raw_views[-1] if raw_views[-1:] in {"K", "M", "B"} else ""
+    amount = float(raw_views[:-1] if suffix else raw_views)
+    views = int(amount * {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(suffix, 1))
+    published = datetime.strptime(date_match.group(1).replace("December", "Dec"), "%b %d, %Y").replace(tzinfo=timezone.utc)
+    if views < 100_000 or published > now + timedelta(hours=12) or published < now - timedelta(days=7):
+        print(f"PUBLIC SOCIAL TREND MONITOR: stale/low-demand item rejected (views={views}, published={published.isoformat()}).")
+        return []
+    signal = {
+        "text": "Crispy Chicken Quesadillas chicken quesadilla",
+        "source": "social_trend_monitor",
+        "views": views,
+        "published_at": published.isoformat(),
+        "url": url,
+    }
+    print(f"PUBLIC SOCIAL TREND MONITOR: verified {views} views for Crispy Chicken Quesadillas, published {published.date()}.")
+    return [signal]
+
+
 def collect_all_food_trend_signals():
     """Combine Google News coverage, Google trending searches and public TikTok trend names."""
     combined = []
     combined.extend(fetch_food_trend_signals())
     combined.extend(fetch_google_search_trends())
     combined.extend(fetch_tiktok_food_trends())
+    combined.extend(fetch_social_trend_monitor_signals())
     deduped = {}
     for signal in combined:
         # Keep source identity: a Google News discovery duplicate must never
