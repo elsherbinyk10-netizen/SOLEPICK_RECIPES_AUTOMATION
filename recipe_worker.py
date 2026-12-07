@@ -483,7 +483,7 @@ def _check_video_candidate(recipe, video_id, title, channel_id="", source_articl
         headers={"Accept": "application/json", "User-Agent": "SolePickRecipePublisher/1.0"}
     )
     try:
-        with urllib.request.urlopen(request, timeout=12) as response:
+        with urllib.request.urlopen(request, timeout=5) as response:
             metadata = json.loads(response.read().decode("utf-8"))
     except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError, OSError):
         return None
@@ -539,7 +539,7 @@ def search_verified_recipe_videos(query):
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=10) as response:
+            with urllib.request.urlopen(request, timeout=5) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             if not isinstance(payload, list):
                 continue
@@ -631,7 +631,7 @@ def find_verified_recipe_video(recipe, excluded_video_ids=None):
     # Search broadly across several independent indexes. The previous 24-ID cap
     # exhausted the first YouTube query before the second query could contribute
     # useful alternatives, making temporary search-index noise look like no media.
-    max_video_candidates = 24
+    max_video_candidates = 8
     for search_query in queries:
         if len(seen) >= max_video_candidates:
             break
