@@ -116,12 +116,12 @@ class TrendRecipeBuilderTests(unittest.TestCase):
             self.assertTrue(recipe["seo_title"].endswith("| SolePick Recipes"))
 
 
-    def test_current_egg_paratha_social_trend_generates_complete_recipe(self):
+    def test_current_chicken_pot_pie_soup_trend_generates_complete_recipe(self):
         recipes = generate_trend_recipe_candidates([
-            {"text": "5-minute egg stuffed paratha recipe trending on Shorts", "source": "google_trends"}
+            {"text": "AI creamy chicken pot pie soup is trending this week", "source": "google_trends"}
         ])
         self.assertEqual(len(recipes), 1)
-        self.assertEqual(recipes[0]["slug"], "crispy-egg-stuffed-paratha")
+        self.assertEqual(recipes[0]["slug"], "creamy-chicken-pot-pie-soup-with-flaky-herb-biscuits")
         self.assertGreaterEqual(len(recipes[0]["instructions"]), 4)
 
     def test_current_chicken_quesadilla_social_trend_generates_complete_recipe(self):
