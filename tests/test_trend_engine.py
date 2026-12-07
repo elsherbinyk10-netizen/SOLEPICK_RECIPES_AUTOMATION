@@ -1,6 +1,7 @@
 import unittest
+from datetime import datetime, timezone
 
-from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_trend_match, collect_all_food_trend_signals
+from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_trend_match, collect_all_food_trend_signals, fetch_social_trend_monitor_signals
 
 
 class RecipeTrendTests(unittest.TestCase):
@@ -102,6 +103,21 @@ class RecipeTrendTests(unittest.TestCase):
              patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[]):
             signals = collect_all_food_trend_signals()
         self.assertEqual(signals, [])
+
+
+    def test_current_scrollsonar_recipe_ranking_produces_dated_trend_signal(self):
+        page = """
+        Trending recipe videos this week. The week of Dec 7, 2026.
+        3 Crispy Chicken Quesadillas 🌮🧀 Prep 25 mins @thezachchoi · 1.4d old
+        original sound - thezachchoi 1.9M views 1.4M/day
+        """
+        now = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
+        with patch("trend_engine._fetch_text", return_value=page):
+            signals = fetch_social_trend_monitor_signals(now=now)
+        self.assertEqual(len(signals), 1)
+        self.assertEqual(signals[0]["views"], 1_900_000)
+        self.assertEqual(signals[0]["views_per_day"], 1_400_000)
+        self.assertTrue(has_direct_trend_match({"title": "Crispy Chicken Quesadillas"}, signals))
 
 if __name__ == "__main__":
     unittest.main()
