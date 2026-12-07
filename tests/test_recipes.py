@@ -47,7 +47,7 @@ class RecipeLibraryTests(unittest.TestCase):
                 "lentil", {"curry"}, set()
             )
         self.assertIsNone(result)
-        self.assertEqual(mocked.call_count, 12)
+        self.assertEqual(mocked.call_count, 20)
 
     def test_shopify_client_credentials_exchange_returns_access_token(self):
         import io
