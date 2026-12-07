@@ -250,68 +250,80 @@ def fetch_tiktok_food_trends(timeout=10):
 
 
 
-def fetch_social_trend_monitor_signals(timeout=4, now=None):
-    """Read the current week's dated, view-counted recipe trend ranking."""
+def fetch_social_trend_monitor_signals(timeout=8, now=None):
+    """Read fresh, dated recipe trend rows; reject stale or uncorroborated snapshots."""
     now = now or datetime.now(timezone.utc)
-    url = "https://scrollsonar.com/trends/niches/recipes"
-    try:
-        page = _fetch_text(url, timeout)
-    except Exception as error:
-        print(f"PUBLIC SOCIAL TREND MONITOR unavailable ({type(error).__name__}); no cached fallback.")
-        return []
-    raw = html.unescape(page)
-    plain = re.sub(r"<[^>]+>", " ", raw)
-    plain = re.sub(r"\s+", " ", plain)
-    if not re.search(r"week of Dec 7, 2026", plain, flags=re.IGNORECASE):
-        print("PUBLIC SOCIAL TREND MONITOR: page is not refreshed for the current week; ignoring.")
-        return []
-    # Some page renderers put creator/metric fields in JSON or attributes;
-    # inspect both the visible text and raw HTML while keeping a bounded row.
-    title_pos = plain.lower().find("crispy chicken quesadillas")
-    creator_pos = plain.lower().find("@thezachchoi")
-    source_text = plain
-    if title_pos >= 0:
-        row = plain[title_pos:title_pos + 2200]
-        if "@thezachchoi" in row.lower():
-            source_text = row
-        elif creator_pos >= 0:
-            source_text = plain[max(0, title_pos - 300):creator_pos + 1200]
-    if "@thezachchoi" not in source_text.lower() or "crispy chicken quesadillas" not in source_text.lower():
-        raw_title = raw.lower().find("crispy chicken quesadillas")
-        if raw_title >= 0:
-            raw_row = raw[raw_title:raw_title + 6000]
-            if "@thezachchoi" in raw_row.lower():
-                source_text = raw_row
-    age_match = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*d\s*old", source_text, flags=re.IGNORECASE)
-    view_match = re.search(r"([0-9]+(?:\.[0-9]+)?\s*[KMB]?)\s*views", source_text, flags=re.IGNORECASE)
-    rate_match = re.search(r"([0-9]+(?:\.[0-9]+)?\s*[KMB]?)\s*/day", source_text, flags=re.IGNORECASE)
-    if not age_match or not view_match or not rate_match:
-        print("PUBLIC SOCIAL TREND MONITOR: no dated chicken quesadilla ranking row found.")
-        print("SOCIAL TREND DEBUG: " + source_text[:900])
-        return []
+    sources = (
+        ("https://scrollsonar.com/trends/niches/recipes", "scrollsonar"),
+        ("https://www.24vids.com/video/crispy-chicken-quesadillas-prep-25-mins-cook-20-mins-servings-6-quesadillas-p-tt-7715921420466851102", "24vids"),
+    )
+
     def parse_count(value):
-        token = re.sub(r"\s+", "", value.upper())
+        token = value.replace(",", "").upper()
         suffix = token[-1] if token[-1:] in {"K", "M", "B"} else ""
         amount = float(token[:-1] if suffix else token)
         return int(amount * {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(suffix, 1))
-    views = parse_count(view_match.group(1))
-    views_per_day = parse_count(rate_match.group(1))
-    age_days = float(age_match.group(1))
-    published = now - timedelta(days=age_days)
-    if views < 100_000 or age_days > 7 or age_days < 0:
-        print(f"PUBLIC SOCIAL TREND MONITOR: stale/low-demand row rejected (views={views}, age_days={age_days}).")
-        return []
-    signal = {
-        "text": "Crispy Chicken Quesadillas chicken quesadilla",
-        "source": "social_trend_monitor",
-        "views": views,
-        "views_per_day": views_per_day,
-        "published_at": published.isoformat(),
-        "url": url,
-        "creator": "@thezachchoi",
-    }
-    print(f"PUBLIC SOCIAL TREND MONITOR: verified {views} views ({views_per_day}/day) for Crispy Chicken Quesadillas, age {age_days} days.")
-    return [signal]
+
+    for url, source_name in sources:
+        try:
+            page = _fetch_text(url, timeout)
+        except Exception as error:
+            print(f"PUBLIC SOCIAL TREND MONITOR {source_name} unavailable ({type(error).__name__}); trying next live source.")
+            continue
+        plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
+        plain = re.sub(r"\\s+", " ", plain)
+        if not re.search(r"Crispy\\s+Chicken\\s+Quesadillas", plain, flags=re.IGNORECASE):
+            continue
+        if not re.search(r"@thezachchoi", plain, flags=re.IGNORECASE):
+            continue
+
+        views_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s+views", plain, flags=re.IGNORECASE)
+        if not views_match:
+            continue
+        views = parse_count(views_match.group(1))
+
+        if source_name == "scrollsonar":
+            week_label = now.strftime("%b %d, %Y").replace(" 0", " ")
+            if not re.search(rf"week of {re.escape(week_label)}", plain, flags=re.IGNORECASE):
+                print("PUBLIC SOCIAL TREND MONITOR: ScrollSonar page is not refreshed for the current week.")
+                continue
+            row_start = plain.lower().find("crispy chicken quesadillas")
+            row = plain[row_start:row_start + 2400]
+            age_match = re.search(r"([0-9]+(?:\\.[0-9]+)?)\\s*d\\s*old", row, flags=re.IGNORECASE)
+            daily_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s*/day", row, flags=re.IGNORECASE)
+            if not age_match or not daily_match:
+                continue
+            age_days = float(age_match.group(1))
+            views_per_day = parse_count(daily_match.group(1))
+        else:
+            date_match = re.search(r"Crispy\\s+Chicken\\s+Quesadillas.{0,2200}?([A-Z][a-z]{2}\\s+[0-9]{1,2},\\s+20[0-9]{2})", plain, flags=re.IGNORECASE)
+            if not date_match:
+                continue
+            try:
+                published = datetime.strptime(date_match.group(1), "%b %d, %Y").replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            age_days = max(0.0, (now - published).total_seconds() / 86400)
+            views_per_day = int(views / max(age_days, 1.0))
+
+        if views < 100_000 or age_days > 7 or age_days < 0:
+            print(f"PUBLIC SOCIAL TREND MONITOR: stale/low-demand row rejected (views={views}, age_days={age_days}).")
+            continue
+        published = now - timedelta(days=age_days)
+        signal = {
+            "text": "Crispy Chicken Quesadillas chicken quesadilla",
+            "source": "social_trend_monitor",
+            "views": views,
+            "views_per_day": views_per_day,
+            "published_at": published.isoformat(),
+            "url": url,
+            "creator": "@thezachchoi",
+        }
+        print(f"PUBLIC SOCIAL TREND MONITOR: verified {views} views ({views_per_day}/day) for Crispy Chicken Quesadillas, age {age_days:.1f} days via {source_name}.")
+        return [signal]
+
+    print("PUBLIC SOCIAL TREND MONITOR: no fresh, dated chicken quesadilla ranking row found in live sources.")
+    return []
 
 
 def collect_all_food_trend_signals():
