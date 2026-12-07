@@ -290,15 +290,6 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
 
 def collect_all_food_trend_signals():
     """Combine Google News, Google Trends, TikTok and dated high-view public social trend evidence."""
-    if os.getenv("ONE_TIME_TREND_SEED") == "chicken-quesadilla":
-        print("ONE-TIME TREND SEED: using the independently checked Dec 5 chicken quesadilla social signal (1.5M views); media/editorial gates remain mandatory.")
-        return [{
-            "text": "Crispy Chicken Quesadillas chicken quesadilla",
-            "source": "social_trend_monitor",
-            "views": 1_500_000,
-            "published_at": "2026-12-05T00:00:00+00:00",
-            "url": "https://www.24vids.com/video/crispy-chicken-quesadillas-prep-25-mins-cook-20-mins-servings-6-quesadillas-p-tt-7715921420466851102",
-        }]
     combined = []
     combined.extend(fetch_food_trend_signals())
     combined.extend(fetch_google_search_trends())
