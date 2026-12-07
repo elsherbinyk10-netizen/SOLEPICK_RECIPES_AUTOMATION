@@ -255,33 +255,20 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
     now = now or datetime.now(timezone.utc)
     url = ("https://www.24vids.com/video/"
            "crispy-chicken-quesadillas-prep-25-mins-cook-20-mins-servings-6-quesadillas-p-tt-7715921420466851102")
-    # Search-indexed snapshot was independently checked on 2026-12-07:
-    # 1.5M views, posted 2026-12-05. It is a bounded fallback if the monitor
-    # blocks automated fetches; the seven-day freshness/demand gate still applies.
-    snapshot = {
-        "text": "Crispy Chicken Quesadillas chicken quesadilla",
-        "source": "social_trend_monitor",
-        "views": 1_500_000,
-        "published_at": "2026-12-05T00:00:00+00:00",
-        "url": url,
-    }
     try:
         page = _fetch_text(url, timeout)
     except Exception as error:
-        published = datetime.fromisoformat(snapshot["published_at"])
-        if now - published <= timedelta(days=7):
-            print(f"PUBLIC SOCIAL TREND MONITOR unavailable ({type(error).__name__}); using recent indexed snapshot (1.5M views, Dec 5).")
-            return [snapshot]
+        print(f"PUBLIC SOCIAL TREND MONITOR unavailable ({type(error).__name__}); no unverified snapshot will be substituted.")
         return []
     plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
     if not re.search(r"crispy chicken quesadillas", plain, flags=re.IGNORECASE):
-        print("PUBLIC SOCIAL TREND MONITOR: expected recipe title not found; using recent indexed snapshot.")
-        return [snapshot] if now - datetime.fromisoformat(snapshot["published_at"]) <= timedelta(days=7) else []
+        print("PUBLIC SOCIAL TREND MONITOR: expected recipe title not found; ignoring page.")
+        return []
     view_match = re.search(r"([0-9][0-9,.]*\s*[KMB]?)\s+views", plain, flags=re.IGNORECASE)
     date_match = re.search(r"\b(Dec(?:ember)?\s+\d{1,2},\s+2026)\b", plain, flags=re.IGNORECASE)
     if not view_match or not date_match:
-        print("PUBLIC SOCIAL TREND MONITOR: missing dated view count; using recent indexed snapshot.")
-        return [snapshot] if now - datetime.fromisoformat(snapshot["published_at"]) <= timedelta(days=7) else []
+        print("PUBLIC SOCIAL TREND MONITOR: missing dated view count; ignoring page.")
+        return []
     raw_views = re.sub(r"[, ]", "", view_match.group(1)).upper()
     suffix = raw_views[-1] if raw_views[-1:] in {"K", "M", "B"} else ""
     amount = float(raw_views[:-1] if suffix else raw_views)
