@@ -298,22 +298,22 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
         return []
 
     section = section_match.group(1)
-    entries = re.split(r"(?=\\b\\d+\\.\\s+\\d+\\s+)", section)
+    entries = re.split(r"(?=\b\d+\.\s+\d+\s+)", section)
     signals = []
     seen = set()
     for entry in entries:
         match = re.search(
-            r"^\\s*\\d+\\.\\s+\\d+\\s+(?P<title>.*?)\\s+@(?P<creator>[A-Za-z0-9._-]+)\\s*·\\s*(?P<age>[0-9]+(?:\\.[0-9]+)?)d old(?P<rest>.*)$",
+            r"^\s*\d+\.\s+\d+\s+(?P<title>.*?)\s+@(?P<creator>[A-Za-z0-9._-]+)\s*·\s*(?P<age>[0-9]+(?:\.[0-9]+)?)d old(?P<rest>.*)$",
             entry, flags=re.IGNORECASE,
         )
         if not match:
             continue
-        title = re.sub(r"【\\d+†|†[^】]+】", "", match.group("title")).strip(" ·|")
+        title = re.sub(r"【\d+†|†[^】]+】", "", match.group("title")).strip(" ·|")
         title = re.sub(r"^#+", "", title).strip()
         try:
             age_days = float(match.group("age"))
-            views_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s+views", match.group("rest"), flags=re.IGNORECASE)
-            daily_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s*/day", match.group("rest"), flags=re.IGNORECASE)
+            views_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\s+views", match.group("rest"), flags=re.IGNORECASE)
+            daily_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\s*/day", match.group("rest"), flags=re.IGNORECASE)
             if not views_match or not daily_match:
                 continue
             views = parse_count(views_match.group(1))
