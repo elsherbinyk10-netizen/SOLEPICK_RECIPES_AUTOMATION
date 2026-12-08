@@ -258,12 +258,9 @@ def fetch_tiktok_food_trends(timeout=10):
 
 
 def fetch_social_trend_monitor_signals(timeout=8, now=None):
-    """Read fresh, dated recipe trend rows; reject stale or uncorroborated snapshots."""
+    """Read this week's public recipe rankings and return all fresh, high-view recipe rows."""
     now = now or datetime.now(timezone.utc)
-    sources = (
-        ("https://scrollsonar.com/trends/niches/recipes", "scrollsonar"),
-        ("https://www.24vids.com/video/crispy-chicken-quesadillas-prep-25-mins-cook-20-mins-servings-6-quesadillas-p-tt-7715921420466851102", "24vids"),
-    )
+    url = "https://scrollsonar.com/trends/niches/recipes"
 
     def parse_count(value):
         token = value.replace(",", "").upper()
@@ -271,65 +268,88 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
         amount = float(token[:-1] if suffix else token)
         return int(amount * {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(suffix, 1))
 
-    for url, source_name in sources:
+    try:
+        page = _fetch_text(url, timeout)
+    except Exception as error:
+        print(f"PUBLIC SOCIAL TREND MONITOR scrollsonar unavailable ({type(error).__name__}); continuing.")
+        return []
+
+    # The ranking is refreshed weekly on Monday. Compare with the Monday of
+    # the current week (not today's date), otherwise a valid Tuesday-Sunday
+    # ranking is incorrectly rejected as stale.
+    week_start = (now - timedelta(days=now.weekday())).date()
+    week_label = f"{week_start.strftime('%b')} {week_start.day}, {week_start.year}"
+    plain = html.unescape(re.sub(r"</(?:li|h[1-6]|p|section|div|article)[^>]*>", "\\n", page, flags=re.IGNORECASE))
+    plain = re.sub(r"<[^>]+>", " ", plain)
+    plain = re.sub(r"\\s+", " ", plain)
+    if not re.search(rf"week of {re.escape(week_label)}", plain, flags=re.IGNORECASE):
+        print(f"PUBLIC SOCIAL TREND MONITOR: ranking is not refreshed for current week ({week_label}).")
+        return []
+
+    # Parse the complete Top recipe TikToks list, not one hard-coded creator or
+    # dish. Each entry is independently checked for recency, view count and a
+    # meaningful recipe title. The source itself limits entries to recipe posts.
+    section_match = re.search(
+        r"Top recipe TikToks(.*?)(?:Want this list for your own niche|Top recipe Shorts)",
+        plain, flags=re.IGNORECASE,
+    )
+    if not section_match:
+        print("PUBLIC SOCIAL TREND MONITOR: current weekly recipe ranking section not found.")
+        return []
+
+    section = section_match.group(1)
+    entries = re.split(r"(?=\\b\\d+\\.\\s+\\d+\\s+)", section)
+    signals = []
+    seen = set()
+    for entry in entries:
+        match = re.search(
+            r"^\\s*\\d+\\.\\s+\\d+\\s+(?P<title>.*?)\\s+@(?P<creator>[A-Za-z0-9._-]+)\\s*·\\s*(?P<age>[0-9]+(?:\\.[0-9]+)?)d old(?P<rest>.*)$",
+            entry, flags=re.IGNORECASE,
+        )
+        if not match:
+            continue
+        title = re.sub(r"【\\d+†|†[^】]+】", "", match.group("title")).strip(" ·|")
+        title = re.sub(r"^#+", "", title).strip()
         try:
-            page = _fetch_text(url, timeout)
-        except Exception as error:
-            print(f"PUBLIC SOCIAL TREND MONITOR {source_name} unavailable ({type(error).__name__}); trying next live source.")
-            continue
-        plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
-        plain = re.sub(r"\s+", " ", plain)
-        row_start = plain.lower().find("crispy chicken quesadillas")
-        if row_start < 0:
-            continue
-        row = plain[row_start:row_start + 2400]
-        if not re.search(r"@thezachchoi", row, flags=re.IGNORECASE):
-            continue
-        views_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\s+views", row, flags=re.IGNORECASE)
-        if not views_match:
-            continue
-        views = parse_count(views_match.group(1))
-
-        if source_name == "scrollsonar":
-            week_label = now.strftime("%b %d, %Y").replace(" 0", " ")
-            if not re.search(rf"week of {re.escape(week_label)}", plain, flags=re.IGNORECASE):
-                print("PUBLIC SOCIAL TREND MONITOR: ScrollSonar page is not refreshed for the current week.")
+            age_days = float(match.group("age"))
+            views_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s+views", match.group("rest"), flags=re.IGNORECASE)
+            daily_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\\s*/day", match.group("rest"), flags=re.IGNORECASE)
+            if not views_match or not daily_match:
                 continue
-            age_match = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*d\s*old", row, flags=re.IGNORECASE)
-            daily_match = re.search(r"([0-9][0-9,.]*(?:[KMB])?)\s*/day", row, flags=re.IGNORECASE)
-            if not age_match or not daily_match:
-                continue
-            age_days = float(age_match.group(1))
+            views = parse_count(views_match.group(1))
             views_per_day = parse_count(daily_match.group(1))
-        else:
-            date_match = re.search(r"([A-Z][a-z]{2}\s+[0-9]{1,2},\s+20[0-9]{2})", row)
-            if not date_match:
-                continue
-            try:
-                published = datetime.strptime(date_match.group(1), "%b %d, %Y").replace(tzinfo=timezone.utc)
-            except ValueError:
-                continue
-            age_days = (now - published).total_seconds() / 86400
-            views_per_day = int(views / max(age_days, 1.0))
-
-        if views < 100_000 or age_days > 7 or age_days < 0:
-            print(f"PUBLIC SOCIAL TREND MONITOR: stale/low-demand row rejected (views={views}, age_days={age_days}).")
+        except (TypeError, ValueError):
             continue
+        if age_days < 0 or age_days > 7 or views < 100_000:
+            continue
+        tokens = _tokens(title)
+        if len(tokens) < 2:
+            continue
+        key = " ".join(sorted(tokens))
+        if key in seen:
+            continue
+        seen.add(key)
         published = now - timedelta(days=age_days)
-        signal = {
-            "text": "Crispy Chicken Quesadillas chicken quesadilla",
+        signals.append({
+            "text": title,
             "source": "social_trend_monitor",
             "views": views,
             "views_per_day": views_per_day,
             "published_at": published.isoformat(),
             "url": url,
-            "creator": "@thezachchoi",
-        }
-        print(f"PUBLIC SOCIAL TREND MONITOR: verified {views} views ({views_per_day}/day) for Crispy Chicken Quesadillas, age {age_days:.1f} days via {source_name}.")
-        return [signal]
+            "creator": "@" + match.group("creator"),
+        })
 
-    print("PUBLIC SOCIAL TREND MONITOR: no fresh, dated chicken quesadilla ranking row found in live sources.")
-    return []
+    signals.sort(key=lambda item: item["views_per_day"], reverse=True)
+    print(
+        "PUBLIC SOCIAL TREND MONITOR: "
+        + json.dumps({
+            "week": week_label,
+            "qualified_recipe_rows": len(signals),
+            "top_titles": [item["text"] for item in signals[:10]],
+        })
+    )
+    return signals
 
 
 def collect_all_food_trend_signals():
