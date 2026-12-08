@@ -118,6 +118,37 @@ class RecipeTrendTests(unittest.TestCase):
         self.assertEqual(signals, [])
 
 
+    def test_scrollsonar_parser_reads_multiple_current_recipe_rows(self):
+        from unittest.mock import patch
+        page = """
+        Trending recipe videos this week. The week of Dec 7, 2026.
+        ## Top recipe TikToks
+        1. 1【13†Crispy Chicken Quesadillas 🌮🧀†www.tiktok.com】@thezachchoi · 1.4d old · ♪ original sound 1.9M views 1.4M/day
+        2. 2【17†AI Creamy Chicken Pot Pie Soup 🤖†www.tiktok.com】@mattwalterfit · 3.6d old · ♪ original sound 4.4M views 1.2M/day
+        3. 3【18†My Italian Grandma's Famous Cheese Pasta†www.tiktok.com】@katsi_tik · 4.6d old · ♪ Che La Luna 5.9M views 1.3M/day
+        ## Want this list for your own niche?
+        """
+        now = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+        with patch("trend_engine._fetch_text", return_value=page):
+            signals = fetch_social_trend_monitor_signals(now=now)
+        self.assertEqual(len(signals), 3)
+        self.assertEqual(signals[0]["text"], "Crispy Chicken Quesadillas 🌮🧀")
+        self.assertEqual(signals[1]["views"], 4_400_000)
+        self.assertEqual(signals[1]["creator"], "@mattwalterfit")
+
+    def test_scrollsonar_weekly_refresh_uses_monday_for_tuesday_runs(self):
+        from unittest.mock import patch
+        page = """
+        Trending recipe videos this week. The week of Dec 7, 2026.
+        ## Top recipe TikToks
+        1. 1【13†Crispy Chicken Quesadillas†www.tiktok.com】@thezachchoi · 1.4d old · ♪ original sound 1.9M views 1.4M/day
+        ## Want this list for your own niche?
+        """
+        now = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+        with patch("trend_engine._fetch_text", return_value=page):
+            signals = fetch_social_trend_monitor_signals(now=now)
+        self.assertEqual(len(signals), 1)
+
     def test_current_scrollsonar_recipe_ranking_produces_dated_trend_signal(self):
         from unittest.mock import patch
         page = """
