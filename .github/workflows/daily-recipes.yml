@@ -1,4 +1,5 @@
 name: SolePick Daily Recipe Publishing
+# Trigger the guarded one-recipe recovery after trend parser fixes [publish-one-recipe]
 # Guarded one-recipe run after live trend discovery parser regression suite passed.
 # Guarded verified one-recipe recovery after curated fallback and ScrollSonar parser repairs [publish-one-recipe]
 # Run a single guarded publication after the live weekly recipe-ranking parser fix.
