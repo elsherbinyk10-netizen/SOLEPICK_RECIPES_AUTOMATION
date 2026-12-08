@@ -328,11 +328,24 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
 def collect_all_food_trend_signals():
     """Combine Google News, Google Trends, TikTok and dated high-view public social trend evidence."""
     if os.getenv("ONE_TIME_TREND_SEED") == "scrollsonar-live":
+        # Prefer independently verified, dated high-view social rankings. If that
+        # provider is unavailable, fall back only to freshly fetched live search
+        # trend feeds; never to Google News headlines or a saved snapshot.
         social = fetch_social_trend_monitor_signals(timeout=4)
         if social:
-            print("ONE-TIME PUBLISH: using only the refreshed, dated social trend ranking; no cached trend data.")
+            print("ONE-TIME PUBLISH: using refreshed, dated social trend ranking.")
             return social
-        print("ONE-TIME PUBLISH: current social trend ranking unavailable; refusing to substitute cached data.")
+        print("ONE-TIME PUBLISH: social ranking unavailable; checking live Google Trends and TikTok Creative Center.")
+        live_search = fetch_google_search_trends(timeout=5)
+        live_tiktok = fetch_tiktok_food_trends(timeout=5)
+        direct = [
+            signal for signal in (live_search + live_tiktok)
+            if signal.get("source") in {"google_trends", "tiktok_creative_center"}
+        ]
+        if direct:
+            print("ONE-TIME PUBLISH: using freshly fetched direct search/social trend signals; cached data and Google News excluded.")
+            return direct
+        print("ONE-TIME PUBLISH: no fresh direct search/social trend signals available; refusing cached or news-only substitutes.")
         return []
     combined = []
     combined.extend(fetch_food_trend_signals(timeout=4))
