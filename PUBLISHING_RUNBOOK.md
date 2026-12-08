@@ -18,3 +18,6 @@
 
 - Daily publishing is capped at three total published articles in the dedicated Recipes blog per Africa/Cairo calendar day, counted from Shopify's live article timestamps across all handles, including trend-generated handles not yet present in recipes.json. The cap is checked before repair or candidate discovery using the live Shopify article set before candidate discovery; the in-run counter advances only after each Shopify publication is verified.
 - Manual one-time test mode is also subject to the same non-bypassable three-article Cairo-day ceiling; it may use only a remaining daily slot.
+
+
+- 2026-12-08: Guarded one-recipe retry after restoring fresh Google Trends/TikTok fallback; all trend, media, duplicate and Shopify verification gates remain enabled.
