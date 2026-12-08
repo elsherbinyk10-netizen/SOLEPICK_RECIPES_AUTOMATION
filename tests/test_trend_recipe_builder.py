@@ -116,6 +116,19 @@ class TrendRecipeBuilderTests(unittest.TestCase):
             self.assertTrue(recipe["seo_title"].endswith("| SolePick Recipes"))
 
 
+    def test_monthly_recipe_ranking_generates_korean_chilli_garlic_potatoes(self):
+        signals = [{
+            "text": "Korean Chilli Garlic Potatoes 🌶️ | Soft & Chewy Potato Snack",
+            "source": "recipe_rankings",
+            "views": 2_800_000,
+            "growth_pct": 240,
+            "ranked_at": "2026-12-08T15:50:00+00:00",
+        }]
+        recipes = generate_trend_recipe_candidates(signals)
+        self.assertEqual(len(recipes), 1)
+        self.assertEqual(recipes[0]["slug"], "korean-chilli-garlic-crispy-potatoes")
+        self.assertGreaterEqual(len(recipes[0]["instructions"]), 4)
+
     def test_current_chicken_pot_pie_soup_trend_generates_complete_recipe(self):
         recipes = generate_trend_recipe_candidates([
             {"text": "AI creamy chicken pot pie soup is trending this week", "source": "google_trends"}
