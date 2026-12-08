@@ -123,7 +123,8 @@ def score_recipe_trends(recipe, signals):
         "tiktok_creative_center": 2.0,
         "youtube": 1.4,
         "pinterest": 1.2,
-        "social_trend_monitor": 2.0,\n        "recipe_rankings": 2.2,
+        "social_trend_monitor": 2.0,
+        "recipe_rankings": 2.2,
     }
     score = 0.0
     for signal in signals:
