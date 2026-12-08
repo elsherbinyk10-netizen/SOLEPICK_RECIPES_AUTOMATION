@@ -237,8 +237,19 @@ PATTERNS = (
         "ingredients": ["350 g boneless skinless chicken breast, cut into small pieces", "1 tablespoon olive oil", "1 teaspoon smoked paprika", "1/2 teaspoon ground cumin", "1/2 teaspoon garlic powder", "1/2 teaspoon fine salt", "1 small red bell pepper, finely diced", "4 medium flour tortillas", "120 g grated cheddar or Monterey Jack", "2 spring onions, thinly sliced", "80 g plain Greek yogurt", "1 tablespoon lime juice"],
         "instructions": ["Toss the chicken with the olive oil, smoked paprika, cumin, garlic powder and salt.", "Heat a large skillet over medium-high heat. Cook the chicken for 6–8 minutes, turning, until browned and the thickest pieces reach 74°C (165°F). Transfer to a plate.", "Add the diced pepper to the skillet and cook for 2–3 minutes until just tender. Return the chicken to the pan and stir in the spring onions.", "Scatter cheese over one half of each tortilla, add the chicken mixture, then fold the tortilla over to enclose the filling.", "Cook the quesadillas in a clean lightly oiled skillet over medium heat for 2–3 minutes per side, pressing gently, until both sides are crisp and the cheese has melted. Cut into wedges.", "Stir the Greek yogurt and lime juice together and serve alongside the hot quesadillas."],
         "prep_minutes": 15, "cook_minutes": 15, "servings": 4,
-    })
- 
+    },
+    {
+        "key": "korean-chilli-garlic-potatoes",
+        "needles": ("korean chilli garlic potatoes", "korean chili garlic potatoes", "chilli garlic potatoes"),
+        "title": "Korean Chilli Garlic Crispy Potatoes",
+        "description": "Crisp-edged potatoes tossed in a glossy Korean-inspired garlic, gochujang and sesame glaze, finished with spring onion for a punchy shareable side.",
+        "tags": ["Korean-inspired", "potatoes", "garlic", "spicy", "side dish", "vegetarian"],
+        "ingredients": ["700 g small waxy potatoes, cut into 3 cm pieces", "1 tablespoon cornflour", "2 tablespoons neutral oil", "4 garlic cloves, finely minced", "1 tablespoon gochujang", "1 tablespoon soy sauce", "1 tablespoon honey", "1 tablespoon rice vinegar", "1 teaspoon toasted sesame oil", "1/2 teaspoon gochugaru or chilli flakes, to taste", "2 spring onions, thinly sliced", "1 teaspoon toasted sesame seeds"],
+        "instructions": ["Put the potatoes in a saucepan, cover with cold salted water and bring to a boil. Simmer for 6–8 minutes until the outsides are just tender but the centres still hold their shape. Drain thoroughly and let the steam evaporate for 3 minutes.", "Toss the dry potatoes with the cornflour until lightly coated. Heat the neutral oil in a wide non-stick skillet over medium-high heat and arrange the potatoes in one layer. Cook for 10–14 minutes, turning every few minutes, until deeply golden and crisp on several sides.", "Lower the heat to medium-low. Add the garlic and stir for 20 seconds until fragrant, taking care not to brown it.", "Whisk the gochujang, soy sauce, honey, rice vinegar, sesame oil and gochugaru together. Pour into the skillet and toss the potatoes for 30–60 seconds until the glaze bubbles and clings to each piece.", "Remove from the heat. Scatter over the spring onions and sesame seeds and serve immediately while the potato edges are crisp."],
+        "prep_minutes": 10, "cook_minutes": 25, "servings": 4,
+    }
+)
+
 def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
     """Return up to limit new, complete recipes only when current signals match a reviewed pattern."""
     existing = set(existing_slugs)
@@ -246,7 +257,7 @@ def generate_trend_recipe_candidates(signals, existing_slugs=(), limit=3):
     for pattern in PATTERNS:
         matching = []
         for signal in signals or []:
-            if isinstance(signal, dict) and signal.get("source") not in {"google_trends", "tiktok_creative_center", "social_trend_monitor"}:
+            if isinstance(signal, dict) and signal.get("source") not in {"google_trends", "tiktok_creative_center", "social_trend_monitor", "recipe_rankings"}:
                 continue
             text = signal.get("text", "") if isinstance(signal, dict) else str(signal)
             normalized = re.sub(r"[^a-z0-9 ]+", " ", text.lower())
