@@ -286,19 +286,10 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
         print(f"PUBLIC SOCIAL TREND MONITOR: ranking is not refreshed for current week ({week_label}).")
         return []
 
-    # Parse the complete Top recipe TikToks list, not one hard-coded creator or
-    # dish. Each entry is independently checked for recency, view count and a
-    # meaningful recipe title. The source itself limits entries to recipe posts.
-    section_match = re.search(
-        r"Top recipe TikToks(.*?)(?:Want this list for your own niche|Top recipe Shorts)",
-        plain, flags=re.IGNORECASE,
-    )
-    if not section_match:
-        print("PUBLIC SOCIAL TREND MONITOR: current weekly recipe ranking section not found.")
-        return []
-
-    section = section_match.group(1)
-    entries = re.split(r"(?=\b\d+\.\s+\d+\s+)", section)
+    # Parse all ranked recipe-video rows on the public page (TikToks and
+    # Shorts). Each entry must independently include a creator, age, total
+    # views and daily views; unrelated numbered sections are rejected below.
+    entries = re.split(r"(?=\\b\\d+\\.\\s+\\d+\\s+)", plain)
     signals = []
     seen = set()
     for entry in entries:
