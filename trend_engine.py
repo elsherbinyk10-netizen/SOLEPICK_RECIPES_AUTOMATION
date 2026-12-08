@@ -354,7 +354,7 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
 
 
 def fetch_monthly_recipe_ranking_signals(timeout=8, now=None):
-    """Fetch the current, six-hourly public recipe-growth ranking as live trend evidence."""
+    """Fetch the current six-hourly public recipe-growth ranking as live trend evidence."""
     now = now or datetime.now(timezone.utc)
     url = f"https://trending-recipes.com/en/trends/{now.strftime('%Y-%m')}"
     try:
@@ -364,9 +364,9 @@ def fetch_monthly_recipe_ranking_signals(timeout=8, now=None):
         return []
 
     plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
-    plain = re.sub(r"\\s+", " ", plain)
+    plain = re.sub(r"\s+", " ", plain)
     stamp_match = re.search(
-        r"In progress as of\\s+([A-Za-z]{3,9}\\s+\\d{1,2},\\s+\\d{2}:\\d{2})\\s+JST",
+        r"In progress as of\s+([A-Za-z]{3,9}\s+\d{1,2},\s+\d{2}:\d{2})\s+JST",
         plain, flags=re.IGNORECASE,
     )
     if not stamp_match:
@@ -392,12 +392,23 @@ def fetch_monthly_recipe_ranking_signals(timeout=8, now=None):
 
     signals = []
     seen = set()
-    row_pattern = re.compile(
-        r"【\\d+†(?P<title>[^】]+)】\\s*30-day growth\\s*\\+?(?P<growth>[0-9,]+)%\\s*(?P<views>[0-9,.]+[KMB])\\s*views",
-        flags=re.IGNORECASE,
-    )
-    for match in row_pattern.finditer(plain):
-        title = re.sub(r"\\s+", " ", match.group("title")).strip()
+    # Parse each actual HTML list item: title is the first link; growth and
+    # views must occur in the same row. This avoids relying on browser-added
+    # citation markers or scraping unrelated category summaries.
+    rows = re.findall(r"<li\b[^>]*>(.*?)</li>", page, flags=re.IGNORECASE | re.DOTALL)
+    for row in rows:
+        title_match = re.search(r"<a\b[^>]*>(.*?)</a>", row, flags=re.IGNORECASE | re.DOTALL)
+        if not title_match:
+            continue
+        title = html.unescape(re.sub(r"<[^>]+>", " ", title_match.group(1)))
+        title = re.sub(r"\s+", " ", title).strip()
+        row_plain = html.unescape(re.sub(r"<[^>]+>", " ", row))
+        metrics = re.search(
+            r"30-day growth\s*\+?([0-9,]+)%\s*([0-9,.]+[KMB])\s*views",
+            row_plain, flags=re.IGNORECASE,
+        )
+        if not metrics:
+            continue
         tokens = _tokens(title)
         if len(tokens) < 2:
             continue
@@ -406,8 +417,8 @@ def fetch_monthly_recipe_ranking_signals(timeout=8, now=None):
             continue
         seen.add(key)
         try:
-            views = parse_count(match.group("views"))
-            growth = int(match.group("growth").replace(",", ""))
+            growth = int(metrics.group(1).replace(",", ""))
+            views = parse_count(metrics.group(2))
         except ValueError:
             continue
         signals.append({
