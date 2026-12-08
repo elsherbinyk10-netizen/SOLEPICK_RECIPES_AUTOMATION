@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_trend_match, collect_all_food_trend_signals, fetch_social_trend_monitor_signals
+from trend_engine import rank_trending_recipes, score_recipe_trends, has_direct_trend_match, collect_all_food_trend_signals, fetch_social_trend_monitor_signals, fetch_monthly_recipe_ranking_signals
 
 
 class RecipeTrendTests(unittest.TestCase):
@@ -193,6 +193,7 @@ class RecipeTrendTests(unittest.TestCase):
         }
         with patch.dict("os.environ", {"ONE_TIME_TREND_SEED": "scrollsonar-live"}), \
              patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[signal]), \
+             patch("trend_engine.fetch_monthly_recipe_ranking_signals", side_effect=AssertionError("monthly fallback should not run when social ranking is live")), \
              patch("trend_engine.fetch_google_search_trends", side_effect=AssertionError("fallback should not run when social ranking is live")), \
              patch("trend_engine.fetch_tiktok_food_trends", side_effect=AssertionError("fallback should not run when social ranking is live")):
             signals = collect_all_food_trend_signals()
@@ -204,6 +205,7 @@ class RecipeTrendTests(unittest.TestCase):
         live_signal = {"text": "Creamy Lentil Curry", "source": "google_trends", "traffic": "200K+"}
         with patch.dict("os.environ", {"ONE_TIME_TREND_SEED": "scrollsonar-live"}), \
              patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[]), \
+             patch("trend_engine.fetch_monthly_recipe_ranking_signals", return_value=[]), \
              patch("trend_engine.fetch_google_search_trends", return_value=[live_signal]), \
              patch("trend_engine.fetch_tiktok_food_trends", return_value=[]), \
              patch("trend_engine.fetch_food_trend_signals", side_effect=AssertionError("Google News is not a publication trend signal")):
@@ -215,6 +217,7 @@ class RecipeTrendTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.dict("os.environ", {"ONE_TIME_TREND_SEED": "scrollsonar-live"}), \
              patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[]), \
+             patch("trend_engine.fetch_monthly_recipe_ranking_signals", return_value=[]), \
              patch("trend_engine.fetch_google_search_trends", return_value=[]), \
              patch("trend_engine.fetch_tiktok_food_trends", return_value=[]), \
              patch("trend_engine.fetch_food_trend_signals", side_effect=AssertionError("Google News must not substitute for a direct trend")):
