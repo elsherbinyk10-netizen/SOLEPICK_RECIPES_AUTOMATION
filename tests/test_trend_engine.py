@@ -121,7 +121,7 @@ class RecipeTrendTests(unittest.TestCase):
         self.assertTrue(has_direct_trend_match({"title": "Crispy Chicken Quesadillas"}, signals))
 
 
-    def test_one_time_publish_uses_only_live_scrollsonar_signal(self):
+    def test_one_time_publish_prefers_live_dated_social_ranking(self):
         from unittest.mock import patch
         signal = {
             "text": "Crispy Chicken Quesadillas chicken quesadilla",
@@ -132,17 +132,31 @@ class RecipeTrendTests(unittest.TestCase):
         }
         with patch.dict("os.environ", {"ONE_TIME_TREND_SEED": "scrollsonar-live"}), \
              patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[signal]), \
-             patch("trend_engine.fetch_food_trend_signals", side_effect=AssertionError("slow source should be skipped")), \
-             patch("trend_engine.fetch_google_search_trends", side_effect=AssertionError("slow source should be skipped")), \
-             patch("trend_engine.fetch_tiktok_food_trends", side_effect=AssertionError("slow source should be skipped")):
+             patch("trend_engine.fetch_google_search_trends", side_effect=AssertionError("fallback should not run when social ranking is live")), \
+             patch("trend_engine.fetch_tiktok_food_trends", side_effect=AssertionError("fallback should not run when social ranking is live")):
             signals = collect_all_food_trend_signals()
         self.assertEqual(signals, [signal])
         self.assertTrue(has_direct_trend_match({"title": "Crispy Chicken Quesadillas"}, signals))
 
-    def test_one_time_publish_does_not_use_cache_when_live_social_source_fails(self):
+    def test_one_time_publish_falls_back_to_fresh_direct_search_trends(self):
+        from unittest.mock import patch
+        live_signal = {"text": "Creamy Lentil Curry", "source": "google_trends", "traffic": "200K+"}
+        with patch.dict("os.environ", {"ONE_TIME_TREND_SEED": "scrollsonar-live"}), \
+             patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[]), \
+             patch("trend_engine.fetch_google_search_trends", return_value=[live_signal]), \
+             patch("trend_engine.fetch_tiktok_food_trends", return_value=[]), \
+             patch("trend_engine.fetch_food_trend_signals", side_effect=AssertionError("Google News is not a publication trend signal")):
+            signals = collect_all_food_trend_signals()
+        self.assertEqual(signals, [live_signal])
+        self.assertTrue(has_direct_trend_match({"title": "Creamy Lentil Curry"}, signals))
+
+    def test_one_time_publish_does_not_use_cache_or_news_when_live_sources_fail(self):
         from unittest.mock import patch
         with patch.dict("os.environ", {"ONE_TIME_TREND_SEED": "scrollsonar-live"}), \
-             patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[]):
+             patch("trend_engine.fetch_social_trend_monitor_signals", return_value=[]), \
+             patch("trend_engine.fetch_google_search_trends", return_value=[]), \
+             patch("trend_engine.fetch_tiktok_food_trends", return_value=[]), \
+             patch("trend_engine.fetch_food_trend_signals", side_effect=AssertionError("Google News must not substitute for a direct trend")):
             self.assertEqual(collect_all_food_trend_signals(), [])
 
 if __name__ == "__main__":
