@@ -153,8 +153,9 @@ class RecipeTrendTests(unittest.TestCase):
         from unittest.mock import patch
         page = """
         Trending recipe videos this week. The week of Dec 7, 2026.
-        3 Crispy Chicken Quesadillas 🌮🧀 Prep 25 mins @thezachchoi · 1.4d old
-        original sound - thezachchoi 1.9M views 1.4M/day
+        ## Top recipe TikToks
+        1. 1【13†Crispy Chicken Quesadillas 🌮🧀†www.tiktok.com】@thezachchoi · 1.4d old · original sound - thezachchoi 1.9M views 1.4M/day
+        ## Want this list for your own niche?
         """
         now = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
         with patch("trend_engine._fetch_text", return_value=page):
