@@ -118,6 +118,22 @@ class RecipeTrendTests(unittest.TestCase):
         self.assertEqual(signals, [])
 
 
+    def test_current_monthly_recipe_ranking_returns_fresh_recipe_signal(self):
+        from unittest.mock import patch
+        page = """
+        <h1>Recipes that grew on social media in December 2026</h1>
+        <p>In progress as of Dec 9, 00:50 JST</p>
+        <ul><li><a href="/recipe/korean-potatoes">Korean Chilli Garlic Potatoes 🌶️ | Soft &amp; Chewy Potato Snack</a>
+        <span>30-day growth +240%2.8M views</span></li></ul>
+        """
+        now = datetime(2026, 12, 8, 18, 0, tzinfo=timezone.utc)
+        with patch("trend_engine._fetch_text", return_value=page):
+            signals = fetch_monthly_recipe_ranking_signals(now=now)
+        self.assertEqual(len(signals), 1)
+        self.assertEqual(signals[0]["source"], "recipe_rankings")
+        self.assertEqual(signals[0]["views"], 2_800_000)
+        self.assertTrue(has_direct_trend_match({"title": "Korean Chilli Garlic Crispy Potatoes"}, signals))
+
     def test_scrollsonar_parser_reads_multiple_current_recipe_rows(self):
         from unittest.mock import patch
         page = """
