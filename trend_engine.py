@@ -279,9 +279,9 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
     # ranking is incorrectly rejected as stale.
     week_start = (now - timedelta(days=now.weekday())).date()
     week_label = f"{week_start.strftime('%b')} {week_start.day}, {week_start.year}"
-    plain = html.unescape(re.sub(r"</(?:li|h[1-6]|p|section|div|article)[^>]*>", "\\n", page, flags=re.IGNORECASE))
+    plain = html.unescape(re.sub(r"</(?:li|h[1-6]|p|section|div|article)[^>]*>", "\n", page, flags=re.IGNORECASE))
     plain = re.sub(r"<[^>]+>", " ", plain)
-    plain = re.sub(r"\\s+", " ", plain)
+    plain = re.sub(r"\s+", " ", plain)
     if not re.search(rf"week of {re.escape(week_label)}", plain, flags=re.IGNORECASE):
         print(f"PUBLIC SOCIAL TREND MONITOR: ranking is not refreshed for current week ({week_label}).")
         return []
