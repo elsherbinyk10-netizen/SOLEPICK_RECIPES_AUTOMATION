@@ -160,7 +160,10 @@ def has_direct_trend_match(recipe, signals):
     At least two meaningful title tokens must match an actual search/social trend.
     """
     title_tokens = _tokens(recipe.get("title", ""))
-    if not title_tokens:
+    tag_tokens = _tokens(" ".join(recipe.get("tags", []) if isinstance(recipe.get("tags"), list) else []))
+    ingredient_tokens = _tokens(" ".join(recipe.get("ingredients", []) if isinstance(recipe.get("ingredients"), list) else []))
+    recipe_tokens = title_tokens | tag_tokens | ingredient_tokens
+    if not recipe_tokens:
         return False
     for signal in signals or []:
         if not isinstance(signal, dict):
@@ -178,7 +181,11 @@ def has_direct_trend_match(recipe, signals):
         elif source not in {"google_trends", "tiktok_creative_center"}:
             continue
         signal_tokens = _tokens(signal.get("text", ""))
-        if len(title_tokens & signal_tokens) >= 2:
+        # A real recipe search may name its core ingredients rather than the
+        # full editorial title (e.g. "chicken tortilla" for chicken quesadillas).
+        # Require two meaningful recipe-specific tokens across title, tags or
+        # ingredients; a generic one-word match can never qualify.
+        if len(recipe_tokens & signal_tokens) >= 2:
             return True
     return False
 
