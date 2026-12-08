@@ -32,6 +32,19 @@ class RecipeTrendTests(unittest.TestCase):
         ]))
         self.assertFalse(has_direct_trend_match(recipe, []))
 
+    def test_live_search_trend_can_match_two_specific_recipe_ingredients(self):
+        recipe = {
+            "title": "Crispy Weeknight Quesadillas",
+            "tags": ["dinner", "Mexican-inspired"],
+            "ingredients": ["2 cups shredded chicken", "4 flour tortillas", "cheddar cheese", "bell pepper"],
+        }
+        self.assertTrue(has_direct_trend_match(recipe, [
+            {"text": "chicken tortilla recipes rising in searches", "source": "google_trends"}
+        ]))
+        self.assertFalse(has_direct_trend_match(recipe, [
+            {"text": "chicken dinner ideas", "source": "google_trends"}
+        ]))
+
     def test_direct_trend_gate_rejects_google_news_only_and_accepts_search_trend(self):
         recipe = {"title": "High Protein Cottage Cheese Breakfast Bowl"}
         self.assertFalse(has_direct_trend_match(recipe, [
