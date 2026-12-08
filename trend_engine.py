@@ -289,7 +289,7 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
     # Parse all ranked recipe-video rows on the public page (TikToks and
     # Shorts). Each entry must independently include a creator, age, total
     # views and daily views; unrelated numbered sections are rejected below.
-    entries = re.split(r"(?=\b\d+\.\s+\d+\s+)", plain)
+    entries = re.split(r"(?=\b\d+\.\s+\d+\s*)", plain)
     signals = []
     seen = set()
     for entry in entries:
