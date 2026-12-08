@@ -303,7 +303,7 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
     seen = set()
     for entry in entries:
         match = re.search(
-            r"^\s*\d+\.\s+\d+\s+(?P<title>.*?)\s+@(?P<creator>[A-Za-z0-9._-]+)\s*·\s*(?P<age>[0-9]+(?:\.[0-9]+)?)d old(?P<rest>.*)$",
+            r"^\s*\d+\.\s+\d+\s*(?:【\d+†)?(?P<title>.*?)(?:†[^】]+】)?\s*@(?P<creator>[A-Za-z0-9._-]+)\s*·\s*(?P<age>[0-9]+(?:\.[0-9]+)?)d old(?P<rest>.*)$",
             entry, flags=re.IGNORECASE,
         )
         if not match:
