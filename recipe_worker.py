@@ -1649,12 +1649,13 @@ def _cron_field_values(field, minimum, maximum):
 
 
 def should_run_scheduled_event(event_schedule, now=None):
-    """Accept the configured cron only while the runner is in an approved Cairo window.
+    """Accept a cron expression that schedules an approved Cairo publishing slot.
 
-    GitHub exposes the whole cron expression (for example, 0 6-11 * * *),
-    not the individual hour that fired. Expand the expression and ensure it
-    covers at least one approved Cairo slot; use the runner's Cairo-local time
-    to reject the seasonal off-window tick and any late event beyond recovery.
+    GitHub exposes the whole cron expression, not the individual hour that
+    fired, and may start a scheduled workflow substantially late. Validate the
+    expression against the approved 09:00–13:00 Cairo windows, but do not use
+    the runner's current clock to reject a valid scheduled event: doing so can
+    silently turn a delayed GitHub Actions run into a successful no-op.
     """
     now = now or datetime.datetime.now(CAIRO)
     approved_hours = (9, 10, 11, 12, 13)
@@ -1670,8 +1671,6 @@ def should_run_scheduled_event(event_schedule, now=None):
         return False
     offset_hours = int(now.utcoffset().total_seconds() // 3600)
     scheduled_cairo_hours = {(hour + offset_hours) % 24 for hour in hours}
-    if now.hour not in approved_hours or now.minute > 15:
-        return False
     return bool(set(approved_hours) & scheduled_cairo_hours)
 
 def already_published_today(articles, now=None, recipe_slugs=None):
