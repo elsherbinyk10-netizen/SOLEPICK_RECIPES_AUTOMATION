@@ -289,12 +289,12 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
     # Parse all ranked recipe-video rows on the public page (TikToks and
     # Shorts). Each entry must independently include a creator, age, total
     # views and daily views; unrelated numbered sections are rejected below.
-    entries = re.split(r"(?=\b\d+\.\s+\d+\s*)", plain)
+    entries = re.split(r"(?=\b\d+\.\s+)", plain)
     signals = []
     seen = set()
     for entry in entries:
         match = re.search(
-            r"^\s*\d+\.\s+\d+\s*(?:【\d+†)?(?P<title>.*?)(?:†[^】]+】)?\s*@(?P<creator>[A-Za-z0-9._-]+)\s*·\s*(?P<age>[0-9]+(?:\.[0-9]+)?)d old(?P<rest>.*)$",
+            r"^\s*\d+\.\s+(?:\d+\s*)?(?:【\d+†)?(?P<title>.*?)(?:†[^】]+】)?\s*@(?P<creator>[A-Za-z0-9._-]+)\s*[·•]?\s*(?P<age>[0-9]+(?:\.[0-9]+)?)d old(?P<rest>.*)$",
             entry, flags=re.IGNORECASE,
         )
         if not match:
@@ -349,7 +349,7 @@ def collect_all_food_trend_signals():
         # Prefer independently verified, dated high-view social rankings. If that
         # provider is unavailable, fall back only to freshly fetched live search
         # trend feeds; never to Google News headlines or a saved snapshot.
-        social = fetch_social_trend_monitor_signals(timeout=4)
+        social = fetch_social_trend_monitor_signals(timeout=8)
         if social:
             print("ONE-TIME PUBLISH: using refreshed, dated social trend ranking.")
             return social
