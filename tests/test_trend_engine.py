@@ -124,7 +124,7 @@ class RecipeTrendTests(unittest.TestCase):
         Trending recipe videos this week. The week of Dec 7, 2026.
         ## Top recipe TikToks
         1. 1【13†Crispy Chicken Quesadillas 🌮🧀†www.tiktok.com】@thezachchoi · 1.4d old · ♪ original sound 1.9M views 1.4M/day
-        2. 2【17†AI Creamy Chicken Pot Pie Soup 🤖†www.tiktok.com】@mattwalterfit · 3.6d old · ♪ original sound 4.4M views 1.2M/day
+        2. AI Creamy Chicken Pot Pie Soup 🤖 @mattwalterfit · 3.6d old · ♪ original sound 4.4M views 1.2M/day
         3. 3【18†My Italian Grandma's Famous Cheese Pasta†www.tiktok.com】@katsi_tik · 4.6d old · ♪ Che La Luna 5.9M views 1.3M/day
         ## Want this list for your own niche?
         """
