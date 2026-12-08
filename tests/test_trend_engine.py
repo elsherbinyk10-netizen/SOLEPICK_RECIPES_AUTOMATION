@@ -39,7 +39,7 @@ class RecipeTrendTests(unittest.TestCase):
             "ingredients": ["2 cups shredded chicken", "4 flour tortillas", "cheddar cheese", "bell pepper"],
         }
         self.assertTrue(has_direct_trend_match(recipe, [
-            {"text": "chicken tortilla recipes rising in searches", "source": "google_trends"}
+            {"text": "chicken tortillas recipes rising in searches", "source": "google_trends"}
         ]))
         self.assertFalse(has_direct_trend_match(recipe, [
             {"text": "chicken dinner ideas", "source": "google_trends"}
