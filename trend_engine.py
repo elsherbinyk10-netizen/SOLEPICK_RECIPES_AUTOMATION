@@ -123,7 +123,7 @@ def score_recipe_trends(recipe, signals):
         "tiktok_creative_center": 2.0,
         "youtube": 1.4,
         "pinterest": 1.2,
-        "social_trend_monitor": 2.0,
+        "social_trend_monitor": 2.0,\n        "recipe_rankings": 2.2,
     }
     score = 0.0
     for signal in signals:
@@ -174,6 +174,16 @@ def has_direct_trend_match(recipe, signals):
                 published = datetime.fromisoformat(str(signal.get("published_at", "")).replace("Z", "+00:00"))
                 fresh = datetime.now(timezone.utc) - published <= timedelta(days=7)
                 demand = int(signal.get("views", 0)) >= 100_000
+            except (TypeError, ValueError):
+                fresh = demand = False
+            if not (fresh and demand):
+                continue
+        elif source == "recipe_rankings":
+            try:
+                ranked_at = datetime.fromisoformat(str(signal.get("ranked_at", "")).replace("Z", "+00:00"))
+                age_hours = (datetime.now(timezone.utc) - ranked_at).total_seconds() / 3600
+                fresh = -6 <= age_hours <= 36
+                demand = int(signal.get("views", 0)) >= 100_000 and int(signal.get("growth_pct", 0)) > 0
             except (TypeError, ValueError):
                 fresh = demand = False
             if not (fresh and demand):
@@ -343,6 +353,80 @@ def fetch_social_trend_monitor_signals(timeout=8, now=None):
     return signals
 
 
+def fetch_monthly_recipe_ranking_signals(timeout=8, now=None):
+    """Fetch the current, six-hourly public recipe-growth ranking as live trend evidence."""
+    now = now or datetime.now(timezone.utc)
+    url = f"https://trending-recipes.com/en/trends/{now.strftime('%Y-%m')}"
+    try:
+        page = _fetch_text(url, timeout)
+    except Exception as error:
+        print(f"MONTHLY RECIPE RANKINGS unavailable ({type(error).__name__}); continuing.")
+        return []
+
+    plain = html.unescape(re.sub(r"<[^>]+>", " ", page))
+    plain = re.sub(r"\\s+", " ", plain)
+    stamp_match = re.search(
+        r"In progress as of\\s+([A-Za-z]{3,9}\\s+\\d{1,2},\\s+\\d{2}:\\d{2})\\s+JST",
+        plain, flags=re.IGNORECASE,
+    )
+    if not stamp_match:
+        print("MONTHLY RECIPE RANKINGS: missing dated refresh timestamp; refusing undated data.")
+        return []
+    try:
+        ranked_at = datetime.strptime(stamp_match.group(1), "%b %d, %H:%M").replace(
+            year=now.year, tzinfo=timezone(timedelta(hours=9))
+        ).astimezone(timezone.utc)
+    except ValueError:
+        print("MONTHLY RECIPE RANKINGS: refresh timestamp could not be parsed.")
+        return []
+    age = (now - ranked_at).total_seconds()
+    if age < -6 * 3600 or age > 36 * 3600:
+        print(f"MONTHLY RECIPE RANKINGS: stale/future tally rejected (age_hours={age / 3600:.1f}).")
+        return []
+
+    def parse_count(value):
+        token = value.replace(",", "").upper()
+        suffix = token[-1] if token[-1:] in {"K", "M", "B"} else ""
+        amount = float(token[:-1] if suffix else token)
+        return int(amount * {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(suffix, 1))
+
+    signals = []
+    seen = set()
+    row_pattern = re.compile(
+        r"【\\d+†(?P<title>[^】]+)】\\s*30-day growth\\s*\\+?(?P<growth>[0-9,]+)%\\s*(?P<views>[0-9,.]+[KMB])\\s*views",
+        flags=re.IGNORECASE,
+    )
+    for match in row_pattern.finditer(plain):
+        title = re.sub(r"\\s+", " ", match.group("title")).strip()
+        tokens = _tokens(title)
+        if len(tokens) < 2:
+            continue
+        key = " ".join(sorted(tokens))
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            views = parse_count(match.group("views"))
+            growth = int(match.group("growth").replace(",", ""))
+        except ValueError:
+            continue
+        signals.append({
+            "text": title,
+            "source": "recipe_rankings",
+            "views": views,
+            "growth_pct": growth,
+            "ranked_at": ranked_at.isoformat(),
+            "url": url,
+        })
+    signals.sort(key=lambda item: (item["growth_pct"], item["views"]), reverse=True)
+    print("MONTHLY RECIPE RANKINGS: " + json.dumps({
+        "ranked_at": ranked_at.isoformat(),
+        "fresh_recipe_rows": len(signals),
+        "top_titles": [item["text"] for item in signals[:10]],
+    }))
+    return signals
+
+
 def collect_all_food_trend_signals():
     """Combine Google News, Google Trends, TikTok and dated high-view public social trend evidence."""
     if os.getenv("ONE_TIME_TREND_SEED") == "scrollsonar-live":
@@ -353,7 +437,11 @@ def collect_all_food_trend_signals():
         if social:
             print("ONE-TIME PUBLISH: using refreshed, dated social trend ranking.")
             return social
-        print("ONE-TIME PUBLISH: social ranking unavailable; checking live Google Trends and TikTok Creative Center.")
+        rankings = fetch_monthly_recipe_ranking_signals(timeout=8)
+        if rankings:
+            print("ONE-TIME PUBLISH: using current six-hourly recipe-growth rankings.")
+            return rankings
+        print("ONE-TIME PUBLISH: social/recipe rankings unavailable; checking live Google Trends and TikTok Creative Center.")
         live_search = fetch_google_search_trends(timeout=5)
         live_tiktok = fetch_tiktok_food_trends(timeout=5)
         direct = [
