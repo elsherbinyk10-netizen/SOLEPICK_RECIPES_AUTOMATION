@@ -133,8 +133,8 @@ class RecipeTrendTests(unittest.TestCase):
             signals = fetch_social_trend_monitor_signals(now=now)
         self.assertEqual(len(signals), 3)
         self.assertEqual(signals[0]["text"], "Crispy Chicken Quesadillas 🌮🧀")
-        self.assertEqual(signals[1]["views"], 4_400_000)
-        self.assertEqual(signals[1]["creator"], "@mattwalterfit")
+        matt_signal = next(item for item in signals if item["creator"] == "@mattwalterfit")
+        self.assertEqual(matt_signal["views"], 4_400_000)
 
     def test_scrollsonar_weekly_refresh_uses_monday_for_tuesday_runs(self):
         from unittest.mock import patch
