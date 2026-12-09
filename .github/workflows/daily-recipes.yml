@@ -68,7 +68,9 @@ permissions:
 # Ordinary push CI remains separate and cannot publish.
 concurrency:
   group: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-one-recipe]'))) && 'solepick-daily-publisher' || format('solepick-ci-{0}', github.ref) }}
-  cancel-in-progress: true
+  # Never cancel an active scheduled/manual/one-recipe publisher when another push arrives.
+  # CI runs remain cancellable in their separate per-ref concurrency groups.
+  cancel-in-progress: ${{ !(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-one-recipe]'))) }}
 
 jobs:
   publish-recipe:
