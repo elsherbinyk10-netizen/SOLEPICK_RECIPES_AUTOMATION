@@ -6692,5 +6692,48 @@
     "trend_age_days": 1.4,
     "seo_title": "Crispy Chicken Quesadillas with Cheddar and Peppers | SolePick Recipes",
     "seo_description": "Make crispy chicken quesadillas with seasoned chicken, sweet peppers, melted cheddar and a quick lime-yogurt dip. Includes metric measurements and easy skillet steps."
+  },
+  {
+    "title": "Korean Chilli Garlic Crispy Potatoes",
+    "description": "Crisp-edged potatoes tossed in a glossy Korean-inspired garlic, gochujang and sesame glaze, finished with spring onion for a punchy shareable side.",
+    "tags": [
+      "Korean-inspired",
+      "potatoes",
+      "garlic",
+      "spicy",
+      "side dish",
+      "vegetarian"
+    ],
+    "ingredients": [
+      "700 g small waxy potatoes, cut into 3 cm pieces",
+      "1 tablespoon cornflour",
+      "2 tablespoons neutral oil",
+      "4 garlic cloves, finely minced",
+      "1 tablespoon gochujang",
+      "1 tablespoon soy sauce",
+      "1 tablespoon honey",
+      "1 tablespoon rice vinegar",
+      "1 teaspoon toasted sesame oil",
+      "1/2 teaspoon gochugaru or chilli flakes, to taste",
+      "2 spring onions, thinly sliced",
+      "1 teaspoon toasted sesame seeds"
+    ],
+    "instructions": [
+      "Put the potatoes in a saucepan, cover with cold salted water and bring to a boil. Simmer for 6–8 minutes until the outsides are just tender but the centres still hold their shape. Drain thoroughly and let the steam evaporate for 3 minutes.",
+      "Toss the dry potatoes with the cornflour until lightly coated. Heat the neutral oil in a wide non-stick skillet over medium-high heat and arrange the potatoes in one layer. Cook for 10–14 minutes, turning every few minutes, until deeply golden and crisp on several sides.",
+      "Lower the heat to medium-low. Add the garlic and stir for 20 seconds until fragrant, taking care not to brown it.",
+      "Whisk the gochujang, soy sauce, honey, rice vinegar, sesame oil and gochugaru together. Pour into the skillet and toss the potatoes for 30–60 seconds until the glaze bubbles and clings to each piece.",
+      "Remove from the heat. Scatter over the spring onions and sesame seeds and serve immediately while the potato edges are crisp."
+    ],
+    "prep_minutes": 10,
+    "cook_minutes": 25,
+    "servings": 4,
+    "slug": "korean-chilli-garlic-crispy-potatoes",
+    "trend_sources": [
+      "recipe_rankings"
+    ],
+    "trend_evidence_count": 1,
+    "seo_title": "Korean Chilli Garlic Crispy Potatoes | SolePick Recipes",
+    "seo_description": "Crisp-edged potatoes tossed in a glossy Korean-inspired garlic, gochujang and sesame glaze, finished with spring onion for a punchy shareable side."
   }
 ]
